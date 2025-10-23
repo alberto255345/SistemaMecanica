@@ -58,4 +58,15 @@ class VehicleRepository
 
         return $vehicle;
     }
+
+    public function save(Vehicle $vehicle): void
+    {
+        $this->entityManager->persist($vehicle);
+        $this->entityManager->flush();
+    }
+
+    public function getEntityManager(): EntityManagerInterface
+    {
+        return $this->entityManager;
+    }
 }

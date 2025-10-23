@@ -1,20 +1,26 @@
 <?php
 
+use App\Controllers\BrandController;
 use App\Controllers\CheckinController;
 use App\Controllers\ClientController;
+use App\Controllers\ModelController;
 use App\Controllers\QuoteController;
 use App\Controllers\ServiceOrderController;
 use App\Controllers\SupplierController;
 use App\Controllers\VehicleController;
+use App\Repositories\BrandRepository;
 use App\Repositories\CheckinHistoryRepository;
 use App\Repositories\CheckinRepository;
 use App\Repositories\ClientRepository;
+use App\Repositories\ModelRepository;
 use App\Repositories\QuoteRepository;
 use App\Repositories\ServiceOrderRepository;
 use App\Repositories\SupplierRepository;
 use App\Repositories\VehicleRepository;
+use App\Services\BrandService;
 use App\Services\CheckinService;
 use App\Services\ClientService;
+use App\Services\ModelService;
 use App\Services\QuoteService;
 use App\Services\ServiceOrderService;
 use App\Services\SupplierService;
@@ -67,7 +73,11 @@ return function (App $app): void {
 
         try {
             $controller = new VehicleController(
-                new VehicleService(new VehicleRepository($entityManager))
+                new VehicleService(
+                    new VehicleRepository($entityManager),
+                    new BrandRepository($entityManager),
+                    new ModelRepository($entityManager)
+                )
             );
 
             return $controller->list($request, $response);
@@ -82,7 +92,11 @@ return function (App $app): void {
 
         try {
             $controller = new VehicleController(
-                new VehicleService(new VehicleRepository($entityManager))
+                new VehicleService(
+                    new VehicleRepository($entityManager),
+                    new BrandRepository($entityManager),
+                    new ModelRepository($entityManager)
+                )
             );
 
             return $controller->create($request, $response);
@@ -378,5 +392,139 @@ return function (App $app): void {
             ->withHeader('Content-Length', (string)filesize($path));
 
         return $response;
+    });
+
+    // Brand routes
+    $app->get('/api/brands', function (Request $request, Response $response) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new BrandController(
+                new BrandService(new BrandRepository($entityManager))
+            );
+
+            return $controller->list($request, $response);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->post('/api/brands', function (Request $request, Response $response) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new BrandController(
+                new BrandService(new BrandRepository($entityManager))
+            );
+
+            return $controller->create($request, $response);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->put('/api/brands/{id}', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new BrandController(
+                new BrandService(new BrandRepository($entityManager))
+            );
+
+            return $controller->update($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->delete('/api/brands/{id}', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new BrandController(
+                new BrandService(new BrandRepository($entityManager))
+            );
+
+            return $controller->delete($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    // Model routes
+    $app->get('/api/models', function (Request $request, Response $response) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new ModelController(
+                new ModelService(
+                    new ModelRepository($entityManager),
+                    new BrandRepository($entityManager)
+                )
+            );
+
+            return $controller->list($request, $response);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->post('/api/models', function (Request $request, Response $response) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new ModelController(
+                new ModelService(
+                    new ModelRepository($entityManager),
+                    new BrandRepository($entityManager)
+                )
+            );
+
+            return $controller->create($request, $response);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->put('/api/models/{id}', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new ModelController(
+                new ModelService(
+                    new ModelRepository($entityManager),
+                    new BrandRepository($entityManager)
+                )
+            );
+
+            return $controller->update($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->delete('/api/models/{id}', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new ModelController(
+                new ModelService(
+                    new ModelRepository($entityManager),
+                    new BrandRepository($entityManager)
+                )
+            );
+
+            return $controller->delete($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
     });
 };

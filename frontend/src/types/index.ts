@@ -7,12 +7,29 @@ export interface Client {
   createdAt: string;
 }
 
+export interface Brand {
+  id: number;
+  name: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Model {
+  id: number;
+  name: string;
+  brand: Brand;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Vehicle {
   id: number;
   clientId: number;
   plate: string;
-  brand: string;
-  model: string;
+  brand: Brand;
+  model: Model;
   year: number;
   engine?: string | null;
   createdAt: string;
@@ -56,8 +73,8 @@ export interface ServiceOrder {
   vehicle: {
     id: number;
     plate: string;
-    brand: string;
-    model: string;
+    brand: Brand;
+    model: Model;
     year: number;
   };
   items?: QuoteItem[];
@@ -194,8 +211,8 @@ export interface CreateClientPayload {
 export interface CreateVehiclePayload {
   clientId: number;
   plate: string;
-  brand: string;
-  model: string;
+  brandId: number;
+  modelId: number;
   year: number;
   engine?: string;
 }
@@ -235,4 +252,26 @@ export interface CreateQuotePayload {
   totals?: QuoteTotals;
   notes?: string;
   number?: string;
+}
+
+export interface CreateBrandPayload {
+  name: string;
+  active?: boolean;
+}
+
+export interface UpdateBrandPayload {
+  name?: string;
+  active?: boolean;
+}
+
+export interface CreateModelPayload {
+  name: string;
+  brandId: number;
+  active?: boolean;
+}
+
+export interface UpdateModelPayload {
+  name?: string;
+  brandId?: number;
+  active?: boolean;
 }

@@ -13,7 +13,8 @@ const links = [
   { to: '/orcamentos', label: 'Orçamentos' },
   { to: '/operacoes', label: 'Ordens de Serviço' },
   { to: '/estoque', label: 'Estoque & Reservas' },
-  { to: '/financeiro', label: 'Financeiro' }
+  { to: '/financeiro', label: 'Financeiro' },
+  { to: '/configuracoes', label: 'Configurações' }
 ];
 
 export function Layout({ userName, onLogout }: LayoutProps) {

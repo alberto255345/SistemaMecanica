@@ -13,6 +13,7 @@ import { QuotesPage } from './pages/QuotesPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { FinancePage } from './pages/FinancePage';
+import { ConfigPage } from './pages/ConfigPage';
 
 const TOKEN_STORAGE_KEY = 'sistema-oficina-token';
 const USER_STORAGE_KEY = 'sistema-oficina-user';
@@ -172,6 +173,7 @@ export default function App() {
           <Route path="/operacoes" element={<OrdersPage />} />
           <Route path="/estoque" element={<InventoryPage />} />
           <Route path="/financeiro" element={<FinancePage />} />
+          <Route path="/configuracoes" element={<ConfigPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>

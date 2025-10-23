@@ -175,7 +175,7 @@ export function QuotesSection({
               <option value="">{form.clientId ? 'Selecione...' : 'Escolha o cliente'}</option>
               {availableVehicles.map((vehicle) => (
                 <option value={vehicle.id} key={vehicle.id}>
-                  {vehicle.plate} — {vehicle.brand} {vehicle.model}
+                  {vehicle.plate} — {vehicle.brand.name} {vehicle.model.name}
                 </option>
               ))}
             </select>
@@ -314,7 +314,7 @@ export function QuotesSection({
                   <td>{quote.number}</td>
                   <td>{quote.client.name}</td>
                   <td>
-                    {quote.vehicle.plate} — {quote.vehicle.brand} {quote.vehicle.model}
+                    {quote.vehicle.plate} — {quote.vehicle.brand.name} {quote.vehicle.model.name}
                   </td>
                   <td>{statusLabels[quote.status]}</td>
                   <td>

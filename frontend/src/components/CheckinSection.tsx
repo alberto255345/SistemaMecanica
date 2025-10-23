@@ -446,7 +446,7 @@ export function CheckinSection({
               <option value="">{form.clientId ? 'Selecione...' : 'Escolha o cliente'}</option>
               {availableVehicles.map((vehicle) => (
                 <option value={vehicle.id} key={vehicle.id}>
-                  {vehicle.plate} — {vehicle.brand} {vehicle.model}
+                  {vehicle.plate} — {vehicle.brand.name} {vehicle.model.name}
                 </option>
               ))}
             </select>

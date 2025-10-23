@@ -42,7 +42,7 @@ export function OrdersTable({ data, isLoading, isError }: OrdersTableProps) {
                 </td>
                 <td>{order.client.name}</td>
                 <td>
-                  {order.vehicle.brand} {order.vehicle.model} — {order.vehicle.plate}
+                  {order.vehicle.brand.name} {order.vehicle.model.name} — {order.vehicle.plate}
                 </td>
                 <td>{new Date(order.openedAt).toLocaleDateString('pt-BR')}</td>
                 <td>

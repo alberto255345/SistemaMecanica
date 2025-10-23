@@ -24,7 +24,7 @@ Cada microserviço possui banco MySQL dedicado. A comunicação síncrona entre 
 
 ## Domínios já implementados
 
-- **Cadastro (Master Data)** – clientes, veículos, fornecedores, produtos.
+- **Cadastro (Master Data)** – clientes, veículos, marcas, modelos, fornecedores, produtos.
 - **Recepção & Check-in** – checklist, avarias e fotos do veículo na chegada.
 - **Comercial / Orçamentos** – criação, mudança de status e geração de OS.
 - **Operações / OS** – ordens de serviço com itens, totais e anexos.
@@ -266,7 +266,8 @@ Depois disso, as APIs já podem persistir dados nos bancos.
 - A interface inicia em uma tela de login dedicada (já preenchida com `admin` / `admin123`). O token JWT é gerenciado internamente — o usuário não precisa lidar com cópias ou colagens.
 - Sessões expiradas ou inválidas redirecionam o usuário automaticamente para o login, exibindo o motivo e solicitando nova autenticação.
 - Após autenticar-se, o dashboard apresenta os módulos:
-  - **Cadastros** – gestão de clientes, veículos e fornecedores;
+  - **Cadastros** – gestão de clientes, veículos (com selects de marca/modelo), fornecedores;
+  - **Configurações** – gestão de marcas e modelos de veículos com busca inteligente;
   - **Recepção & Check-in** – checklist com quilometragem, combustível, avarias, upload de fotos
     (armazenadas em volume compartilhado), edição de dados e histórico completo de alterações;
   - **Comercial / Orçamentos** – criação de orçamento item a item, atualização de status e conversão em OS;
@@ -282,6 +283,8 @@ O gateway expõe:
 - `GET  /auth/verify` – health check/validação manual.
 - `GET|POST /workshop/api/clients` – lista/cadastra clientes.
 - `GET|POST /workshop/api/vehicles` – veículos por cliente.
+- `GET|POST|PUT|DELETE /workshop/api/brands` – marcas de veículos.
+- `GET|POST|PUT|DELETE /workshop/api/models` – modelos de veículos.
 - `GET|POST /workshop/api/suppliers` – fornecedores.
 - `GET|POST /workshop/api/checkins` – recepção e checklist.
 - `PATCH /workshop/api/checkins/{id}` – editar chegada, checklist, danos, OS vinculada.
@@ -303,6 +306,33 @@ O gateway expõe:
 - `GET|POST /financeiro/api/cash-flow`
 
 Todos os endpoints (exceto `/auth/*`) exigem `Authorization: Bearer`.
+
+## Funcionalidades de Marcas e Modelos
+
+O sistema agora inclui gestão completa de marcas e modelos de veículos:
+
+### Backend (workshop-service)
+- **Entidades**: `Brand` e `Model` com relacionamentos
+- **APIs REST**: CRUD completo para marcas e modelos
+- **Busca**: Endpoints com filtros por nome e marca
+- **Validação**: Prevenção de duplicatas e validações de integridade
+
+### Frontend (React)
+- **Página Configurações**: Interface dedicada para gerenciar marcas e modelos
+- **Selects Inteligentes**: Componentes com busca em tempo real
+- **Validação**: Modelo depende da marca selecionada
+- **UX**: Interface intuitiva com modais para criar/editar
+
+### Banco de Dados
+- **Tabelas**: `brands` e `models` no banco `db_workshop`
+- **Dados Iniciais**: 10 marcas e 40+ modelos pré-cadastrados
+- **Relacionamentos**: Foreign keys e constraints de integridade
+
+### Como Usar
+1. **Configurar**: Acesse `/configuracoes` para gerenciar marcas/modelos
+2. **Cadastrar Veículo**: Use os selects com busca em `/cadastros`
+3. **Buscar**: Digite para filtrar opções em tempo real
+4. **Validar**: Sistema previne inconsistências automaticamente
 
 ## Estrutura dos serviços
 
@@ -331,11 +361,19 @@ curl -X POST http://localhost:9087/workshop/api/clients \
   -H "Content-Type: application/json" \
   -d '{"name":"João da Silva","phone":"+55 11 99999-0000"}'
 
-# Cadastrar veículo
+# Listar marcas
+curl -X GET http://localhost:9087/workshop/api/brands \
+  -H "Authorization: Bearer $TOKEN"
+
+# Listar modelos por marca
+curl -X GET "http://localhost:9087/workshop/api/models?brandId=1" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Cadastrar veículo (usando IDs de marca e modelo)
 curl -X POST http://localhost:9087/workshop/api/vehicles \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"clientId":1,"plate":"ABC1D23","brand":"Fiat","model":"Argo","year":2022}'
+  -d '{"clientId":1,"plate":"ABC1D23","brandId":6,"modelId":25,"year":2022}'
 
 # Criar OS
 curl -X POST http://localhost:9087/workshop/api/service-orders \

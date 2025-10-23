@@ -22,11 +22,13 @@ class Vehicle
     #[ORM\Column(type: 'string', length: 10)]
     private string $plate;
 
-    #[ORM\Column(type: 'string', length: 80)]
-    private string $brand;
+    #[ORM\ManyToOne(targetEntity: Brand::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private Brand $brand;
 
-    #[ORM\Column(type: 'string', length: 80)]
-    private string $model;
+    #[ORM\ManyToOne(targetEntity: Model::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private Model $model;
 
     #[ORM\Column(type: 'integer')]
     private int $year;
@@ -81,23 +83,23 @@ class Vehicle
         return $this;
     }
 
-    public function getBrand(): string
+    public function getBrand(): Brand
     {
         return $this->brand;
     }
 
-    public function setBrand(string $brand): self
+    public function setBrand(Brand $brand): self
     {
         $this->brand = $brand;
         return $this;
     }
 
-    public function getModel(): string
+    public function getModel(): Model
     {
         return $this->model;
     }
 
-    public function setModel(string $model): self
+    public function setModel(Model $model): self
     {
         $this->model = $model;
         return $this;
@@ -131,8 +133,8 @@ class Vehicle
             'id' => $this->id,
             'clientId' => $this->client->getId(),
             'plate' => $this->plate,
-            'brand' => $this->brand,
-            'model' => $this->model,
+            'brand' => $this->brand->toArray(),
+            'model' => $this->model->toArray(),
             'year' => $this->year,
             'engine' => $this->engine,
             'createdAt' => $this->createdAt->format(DATE_ATOM),

@@ -2,6 +2,8 @@ import { FormEvent, useMemo, useState } from 'react';
 
 import type { Client, CreateVehiclePayload, Vehicle } from '../types';
 import { LoadingState } from './LoadingState';
+import { BrandSelect } from './BrandSelect';
+import { ModelSelect } from './ModelSelect';
 
 interface VehiclesSectionProps {
   clients: Client[];
@@ -15,8 +17,8 @@ interface VehiclesSectionProps {
 const initialVehicle: Omit<CreateVehiclePayload, 'clientId'> & { clientId?: number } = {
   clientId: undefined,
   plate: '',
-  brand: '',
-  model: '',
+  brandId: 0,
+  modelId: 0,
   year: new Date().getFullYear(),
   engine: ''
 };
@@ -42,8 +44,8 @@ export function VehiclesSection({
     onCreateVehicle({
       clientId: form.clientId,
       plate: form.plate.toUpperCase(),
-      brand: form.brand,
-      model: form.model,
+      brandId: form.brandId,
+      modelId: form.modelId,
       year: Number(form.year),
       engine: form.engine ?? undefined
     });
@@ -84,20 +86,21 @@ export function VehiclesSection({
           </label>
           <label>
             Marca
-            <input
-              value={form.brand}
-              onChange={(event) => setForm((prev) => ({ ...prev, brand: event.target.value }))}
-              placeholder="Marca"
-              required
+            <BrandSelect
+              value={form.brandId || null}
+              onChange={(value) => setForm((prev) => ({ 
+                ...prev, 
+                brandId: value || 0,
+                modelId: 0 // Reset model when brand changes
+              }))}
             />
           </label>
           <label>
             Modelo
-            <input
-              value={form.model}
-              onChange={(event) => setForm((prev) => ({ ...prev, model: event.target.value }))}
-              placeholder="Modelo"
-              required
+            <ModelSelect
+              value={form.modelId || null}
+              onChange={(value) => setForm((prev) => ({ ...prev, modelId: value || 0 }))}
+              brandId={form.brandId || null}
             />
           </label>
           <label>
@@ -120,7 +123,7 @@ export function VehiclesSection({
             />
           </label>
         </div>
-        <button type="submit" disabled={createStatus.isLoading || !form.clientId}>
+        <button type="submit" disabled={createStatus.isLoading || !form.clientId || !form.brandId || !form.modelId}>
           {createStatus.isLoading ? 'Salvando...' : 'Adicionar veículo'}
         </button>
         {createStatus.successMessage && <p className="form-feedback success">{createStatus.successMessage}</p>}
@@ -143,7 +146,7 @@ export function VehiclesSection({
                 <tr key={vehicle.id}>
                   <td>{vehicle.plate}</td>
                   <td>
-                    {vehicle.brand} {vehicle.model}
+                    {vehicle.brand.name} {vehicle.model.name}
                   </td>
                   <td>{vehicle.year}</td>
                   <td>{clients.find((client) => client.id === vehicle.clientId)?.name ?? '#' + vehicle.clientId}</td>
