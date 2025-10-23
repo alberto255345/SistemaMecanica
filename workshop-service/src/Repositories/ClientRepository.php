@@ -41,4 +41,27 @@ class ClientRepository
 
         return $client;
     }
+
+    public function update(Client $client, array $payload): Client
+    {
+        if (array_key_exists('name', $payload) && $payload['name']) {
+            $client->setName($payload['name']);
+        }
+
+        if (array_key_exists('document', $payload)) {
+            $client->setDocument($payload['document'] ?? null);
+        }
+
+        if (array_key_exists('phone', $payload)) {
+            $client->setPhone($payload['phone'] ?? null);
+        }
+
+        if (array_key_exists('email', $payload)) {
+            $client->setEmail($payload['email'] ?? null);
+        }
+
+        $this->entityManager->flush();
+
+        return $client;
+    }
 }

@@ -221,10 +221,20 @@ docker compose exec -T db_financeiro  mysql -uroot -proot db_financeiro  < sql/f
 Depois disso, as APIs já podem persistir dados nos bancos.
 
 > Caso já existam tabelas criadas, ajuste a estrutura (novas colunas em `service_orders` e `checkins`,
-> além das tabelas `suppliers`, `quotes` e `checkin_history`) via Doctrine Migrations ou
+> além das tabelas `suppliers`, `quotes`, `client_history` e `checkin_history`) via Doctrine Migrations ou
 > `ALTER TABLE` antes de subir os serviços. Ex.:
 >
 > ```sql
+> CREATE TABLE IF NOT EXISTS client_history (
+>   id INT AUTO_INCREMENT PRIMARY KEY,
+>   client_id INT NOT NULL,
+>   action VARCHAR(40) NOT NULL,
+>   payload JSON NOT NULL,
+>   createdAt DATETIME NOT NULL,
+>   CONSTRAINT FK_client_history_client
+>     FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
+> );
+>
 > ALTER TABLE checkins
 >   ADD COLUMN damages JSON NULL,
 >   ADD COLUMN photos JSON NULL,
@@ -266,7 +276,7 @@ Depois disso, as APIs já podem persistir dados nos bancos.
 - A interface inicia em uma tela de login dedicada (já preenchida com `admin` / `admin123`). O token JWT é gerenciado internamente — o usuário não precisa lidar com cópias ou colagens.
 - Sessões expiradas ou inválidas redirecionam o usuário automaticamente para o login, exibindo o motivo e solicitando nova autenticação.
 - Após autenticar-se, o dashboard apresenta os módulos:
-  - **Cadastros** – gestão de clientes, veículos (com selects de marca/modelo), fornecedores;
+  - **Cadastros** – gestão de clientes (com edição e histórico), veículos (com selects de marca/modelo) e fornecedores;
   - **Configurações** – gestão de marcas e modelos de veículos com busca inteligente;
   - **Recepção & Check-in** – checklist com quilometragem, combustível, avarias, upload de fotos
     (armazenadas em volume compartilhado), edição de dados e histórico completo de alterações;
@@ -282,6 +292,8 @@ O gateway expõe:
 - `POST /auth/login` – gera JWT.
 - `GET  /auth/verify` – health check/validação manual.
 - `GET|POST /workshop/api/clients` – lista/cadastra clientes.
+- `PATCH /workshop/api/clients/{id}` – atualiza dados cadastrais.
+- `GET /workshop/api/clients/{id}/history` – histórico de alterações do cliente.
 - `GET|POST /workshop/api/vehicles` – veículos por cliente.
 - `GET|POST|PUT|DELETE /workshop/api/brands` – marcas de veículos.
 - `GET|POST|PUT|DELETE /workshop/api/models` – modelos de veículos.

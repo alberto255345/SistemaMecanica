@@ -7,7 +7,8 @@ import type {
   CreateQuotePayload,
   CreateSupplierPayload,
   CreateVehiclePayload,
-  UpdateCheckinPayload
+  UpdateCheckinPayload,
+  UpdateClientPayload
 } from '../types';
 
 const configuredBase = import.meta.env.VITE_API_URL?.trim();
@@ -37,6 +38,16 @@ export async function login(username: string, password: string) {
 
 export async function createClient(payload: CreateClientPayload) {
   const { data } = await api.post('/workshop/api/clients', payload);
+  return data;
+}
+
+export async function updateClient(id: number, payload: UpdateClientPayload) {
+  const { data } = await api.patch(`/workshop/api/clients/${id}`, payload);
+  return data;
+}
+
+export async function getClientHistory(id: number) {
+  const { data } = await api.get(`/workshop/api/clients/${id}/history`);
   return data;
 }
 

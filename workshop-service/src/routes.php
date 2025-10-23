@@ -11,6 +11,7 @@ use App\Controllers\VehicleController;
 use App\Repositories\BrandRepository;
 use App\Repositories\CheckinHistoryRepository;
 use App\Repositories\CheckinRepository;
+use App\Repositories\ClientHistoryRepository;
 use App\Repositories\ClientRepository;
 use App\Repositories\ModelRepository;
 use App\Repositories\QuoteRepository;
@@ -43,7 +44,10 @@ return function (App $app): void {
 
         try {
             $controller = new ClientController(
-                new ClientService(new ClientRepository($entityManager))
+                new ClientService(
+                    new ClientRepository($entityManager),
+                    new ClientHistoryRepository($entityManager)
+                )
             );
 
             return $controller->list($request, $response);
@@ -58,10 +62,49 @@ return function (App $app): void {
 
         try {
             $controller = new ClientController(
-                new ClientService(new ClientRepository($entityManager))
+                new ClientService(
+                    new ClientRepository($entityManager),
+                    new ClientHistoryRepository($entityManager)
+                )
             );
 
             return $controller->create($request, $response);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->patch('/api/clients/{id}', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new ClientController(
+                new ClientService(
+                    new ClientRepository($entityManager),
+                    new ClientHistoryRepository($entityManager)
+                )
+            );
+
+            return $controller->update($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->get('/api/clients/{id}/history', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new ClientController(
+                new ClientService(
+                    new ClientRepository($entityManager),
+                    new ClientHistoryRepository($entityManager)
+                )
+            );
+
+            return $controller->history($request, $response, $args);
         } finally {
             $entityManager->clear();
             $entityManager->getConnection()->close();

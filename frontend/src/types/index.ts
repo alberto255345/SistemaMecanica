@@ -5,6 +5,18 @@ export interface Client {
   document?: string | null;
   email?: string | null;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface ClientHistoryEntry {
+  id: number;
+  action: string;
+  payload: {
+    before?: Client;
+    after?: Client;
+    [key: string]: unknown;
+  };
+  createdAt: string;
 }
 
 export interface Brand {
@@ -223,6 +235,13 @@ export interface CreateSupplierPayload {
   email?: string;
   phone?: string;
   address?: Record<string, unknown>;
+}
+
+export interface UpdateClientPayload {
+  name?: string;
+  document?: string | null;
+  phone?: string | null;
+  email?: string | null;
 }
 
 export interface CreateCheckinPayload {

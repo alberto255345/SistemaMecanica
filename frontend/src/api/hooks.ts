@@ -8,14 +8,17 @@ import {
   createSupplier,
   createVehicle,
   login,
+  updateClient,
   updateQuoteStatus,
   uploadCheckinPhoto,
   updateCheckin,
-  getCheckinHistory
+  getCheckinHistory,
+  getClientHistory
 } from './client';
 import type {
   AccountReceivable,
   Client,
+  ClientHistoryEntry,
   Checkin,
   CheckinHistoryEntry,
   CheckinPhoto,
@@ -25,6 +28,7 @@ import type {
   Reservation,
   ServiceOrder,
   Supplier,
+  UpdateClientPayload,
   UpdateCheckinPayload,
   Vehicle
 } from '../types';
@@ -155,6 +159,25 @@ export const useCreateClient = () => {
     }
   });
 };
+
+export const useUpdateClient = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<Client, Error, { id: number; payload: UpdateClientPayload }>({
+    mutationKey: ['clients', 'update'],
+    mutationFn: ({ id, payload }) => updateClient(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['clients'] });
+    }
+  });
+};
+
+export const useClientHistory = (id?: number, enabled = false) =>
+  useQuery<ClientHistoryEntry[]>({
+    queryKey: ['clients', id, 'history'],
+    queryFn: () => getClientHistory(id!),
+    enabled: enabled && !!id
+  });
 
 export const useCreateVehicle = () => {
   const queryClient = useQueryClient();

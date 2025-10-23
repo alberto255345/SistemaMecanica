@@ -8,6 +8,15 @@ CREATE TABLE IF NOT EXISTS clients (
   updatedAt DATETIME NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS client_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  client_id INT NOT NULL,
+  action VARCHAR(40) NOT NULL,
+  payload JSON NOT NULL,
+  createdAt DATETIME NOT NULL,
+  CONSTRAINT FK_client_history_client FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS vehicles (
   id INT AUTO_INCREMENT PRIMARY KEY,
   client_id INT NOT NULL,
