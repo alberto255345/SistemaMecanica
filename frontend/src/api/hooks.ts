@@ -8,17 +8,24 @@ import {
   createSupplier,
   createVehicle,
   login,
-  updateQuoteStatus
+  updateQuoteStatus,
+  uploadCheckinPhoto,
+  updateCheckin,
+  getCheckinHistory
 } from './client';
 import type {
   AccountReceivable,
   Client,
   Checkin,
+  CheckinHistoryEntry,
+  CheckinPhoto,
+  CreateCheckinPayload,
   Product,
   Quote,
   Reservation,
   ServiceOrder,
   Supplier,
+  UpdateCheckinPayload,
   Vehicle
 } from '../types';
 
@@ -176,9 +183,21 @@ export const useCreateSupplier = () => {
 export const useCreateCheckin = () => {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<Checkin, Error, CreateCheckinPayload>({
     mutationKey: ['checkins', 'create'],
     mutationFn: createCheckin,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['checkins'] });
+    }
+  });
+};
+
+export const useUpdateCheckin = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<Checkin, Error, { id: number; payload: UpdateCheckinPayload }>({
+    mutationKey: ['checkins', 'update'],
+    mutationFn: ({ id, payload }) => updateCheckin(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['checkins'] });
     }
@@ -194,6 +213,26 @@ export const useCreateQuote = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['quotes'] });
       queryClient.invalidateQueries({ queryKey: ['service-orders'] });
+    }
+  });
+};
+
+export const useCheckinHistory = (id?: number, enabled = false) =>
+  useQuery<CheckinHistoryEntry[]>({
+    queryKey: ['checkins', id, 'history'],
+    queryFn: () => getCheckinHistory(id!),
+    enabled: enabled && !!id
+  });
+
+export const useUploadCheckinPhoto = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<CheckinPhoto, Error, { id: number; file: File; label?: string }>({
+    mutationKey: ['checkins', 'upload-photo'],
+    mutationFn: ({ id, file, label }: { id: number; file: File; label?: string }) =>
+      uploadCheckinPhoto(id, file, label),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['checkins'] });
     }
   });
 };

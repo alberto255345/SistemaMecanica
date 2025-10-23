@@ -6,6 +6,7 @@ use App\Controllers\QuoteController;
 use App\Controllers\ServiceOrderController;
 use App\Controllers\SupplierController;
 use App\Controllers\VehicleController;
+use App\Repositories\CheckinHistoryRepository;
 use App\Repositories\CheckinRepository;
 use App\Repositories\ClientRepository;
 use App\Repositories\QuoteRepository;
@@ -20,10 +21,16 @@ use App\Services\SupplierService;
 use App\Services\VehicleService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Psr7\Stream;
 use Slim\App;
 
 return function (App $app): void {
     $entityManagerFactory = require __DIR__ . '/../bootstrap/doctrine.php';
+    $storagePathEnv = $_ENV['CHECKIN_STORAGE_PATH'] ?? getenv('CHECKIN_STORAGE_PATH');
+    if (!$storagePathEnv) {
+        $storagePathEnv = __DIR__ . '/../storage/checkins';
+    }
+    $storagePath = rtrim($storagePathEnv, '/');
 
     $app->get('/api/clients', function (Request $request, Response $response) use ($entityManagerFactory) {
         $entityManager = $entityManagerFactory();
@@ -265,12 +272,14 @@ return function (App $app): void {
         }
     });
 
-    $app->get('/api/checkins', function (Request $request, Response $response) use ($entityManagerFactory) {
+    $app->get('/api/checkins', function (Request $request, Response $response) use ($entityManagerFactory, $storagePath) {
         $entityManager = $entityManagerFactory();
 
         try {
+            $checkinRepository = new CheckinRepository($entityManager);
+            $historyRepository = new CheckinHistoryRepository($entityManager);
             $controller = new CheckinController(
-                new CheckinService(new CheckinRepository($entityManager))
+                new CheckinService($checkinRepository, $historyRepository, $storagePath)
             );
 
             return $controller->list($request, $response);
@@ -280,12 +289,14 @@ return function (App $app): void {
         }
     });
 
-    $app->post('/api/checkins', function (Request $request, Response $response) use ($entityManagerFactory) {
+    $app->post('/api/checkins', function (Request $request, Response $response) use ($entityManagerFactory, $storagePath) {
         $entityManager = $entityManagerFactory();
 
         try {
+            $checkinRepository = new CheckinRepository($entityManager);
+            $historyRepository = new CheckinHistoryRepository($entityManager);
             $controller = new CheckinController(
-                new CheckinService(new CheckinRepository($entityManager))
+                new CheckinService($checkinRepository, $historyRepository, $storagePath)
             );
 
             return $controller->create($request, $response);
@@ -293,5 +304,79 @@ return function (App $app): void {
             $entityManager->clear();
             $entityManager->getConnection()->close();
         }
+    });
+
+    $app->patch('/api/checkins/{id}', function (Request $request, Response $response, array $args) use ($entityManagerFactory, $storagePath) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $checkinRepository = new CheckinRepository($entityManager);
+            $historyRepository = new CheckinHistoryRepository($entityManager);
+            $controller = new CheckinController(
+                new CheckinService($checkinRepository, $historyRepository, $storagePath)
+            );
+
+            return $controller->update($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->get('/api/checkins/{id}/history', function (Request $request, Response $response, array $args) use ($entityManagerFactory, $storagePath) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $checkinRepository = new CheckinRepository($entityManager);
+            $historyRepository = new CheckinHistoryRepository($entityManager);
+            $controller = new CheckinController(
+                new CheckinService($checkinRepository, $historyRepository, $storagePath)
+            );
+
+            return $controller->history($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->post('/api/checkins/{id}/photos', function (Request $request, Response $response, array $args) use ($entityManagerFactory, $storagePath) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $checkinRepository = new CheckinRepository($entityManager);
+            $historyRepository = new CheckinHistoryRepository($entityManager);
+            $controller = new CheckinController(
+                new CheckinService($checkinRepository, $historyRepository, $storagePath)
+            );
+
+            return $controller->uploadPhoto($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->get('/workshop/api/checkins/{id}/photos/{filename}', function (Request $request, Response $response, array $args) use ($storagePath) {
+        $checkinId = (int)$args['id'];
+        $filename = basename((string)$args['filename']);
+        $path = sprintf('%s/%d/%s', $storagePath, $checkinId, $filename);
+
+        if (!is_file($path)) {
+            return $response->withStatus(404);
+        }
+
+        $resource = fopen($path, 'rb');
+        if ($resource === false) {
+            return $response->withStatus(500);
+        }
+
+        $stream = new Stream($resource);
+        $mime = mime_content_type($path) ?: 'application/octet-stream';
+        $response = $response->withBody($stream)
+            ->withHeader('Content-Type', $mime)
+            ->withHeader('Content-Length', (string)filesize($path));
+
+        return $response;
     });
 };

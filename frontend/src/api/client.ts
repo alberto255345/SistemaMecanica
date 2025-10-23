@@ -6,7 +6,8 @@ import type {
   CreateClientPayload,
   CreateQuotePayload,
   CreateSupplierPayload,
-  CreateVehiclePayload
+  CreateVehiclePayload,
+  UpdateCheckinPayload
 } from '../types';
 
 const configuredBase = import.meta.env.VITE_API_URL?.trim();
@@ -52,8 +53,34 @@ export async function createCheckin(payload: CreateCheckinPayload) {
   return data;
 }
 
+export async function updateCheckin(id: number, payload: UpdateCheckinPayload) {
+  const { data } = await api.patch(`/workshop/api/checkins/${id}`, payload);
+  return data;
+}
+
+export async function getCheckinHistory(id: number) {
+  const { data } = await api.get(`/workshop/api/checkins/${id}/history`);
+  return data;
+}
+
 export async function createQuote(payload: CreateQuotePayload) {
   const { data } = await api.post('/workshop/api/quotes', payload);
+  return data;
+}
+
+export async function uploadCheckinPhoto(id: number, file: File, label?: string) {
+  const formData = new FormData();
+  formData.append('photo', file);
+  if (label) {
+    formData.append('label', label);
+  }
+
+  const { data } = await api.post(`/workshop/api/checkins/${id}/photos`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  });
+
   return data;
 }
 

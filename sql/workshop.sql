@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS checkins (
   updatedAt DATETIME NOT NULL,
   CONSTRAINT FK_checkin_client FOREIGN KEY (client_id) REFERENCES clients(id),
   CONSTRAINT FK_checkin_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
-  CONSTRAINT FK_checkin_order FOREIGN KEY (service_order_id) REFERENCES service_orders(id)
+  CONSTRAINT FK_checkin_service_order FOREIGN KEY (service_order_id) REFERENCES service_orders(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS suppliers (
@@ -86,4 +86,13 @@ CREATE TABLE IF NOT EXISTS quotes (
   CONSTRAINT FK_quote_client FOREIGN KEY (client_id) REFERENCES clients(id),
   CONSTRAINT FK_quote_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
   CONSTRAINT FK_quote_order FOREIGN KEY (service_order_id) REFERENCES service_orders(id)
+);
+
+CREATE TABLE IF NOT EXISTS checkin_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  checkin_id INT NOT NULL,
+  action VARCHAR(40) NOT NULL,
+  payload JSON NOT NULL,
+  createdAt DATETIME NOT NULL,
+  CONSTRAINT FK_checkin_history_checkin FOREIGN KEY (checkin_id) REFERENCES checkins(id) ON DELETE CASCADE
 );

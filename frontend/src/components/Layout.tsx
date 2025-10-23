@@ -1,22 +1,22 @@
-import type { PropsWithChildren } from 'react';
+import type { ReactNode } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
 
 interface LayoutProps {
   userName?: string | null;
-  onNavigate?: (anchor: string) => void;
   onLogout?: () => void;
 }
 
 const links = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'master-data', label: 'Cadastros' },
-  { id: 'checkin', label: 'Check-in' },
-  { id: 'quotes', label: 'Orçamentos' },
-  { id: 'orders', label: 'Ordens' },
-  { id: 'inventory', label: 'Estoque' },
-  { id: 'finance', label: 'Financeiro' }
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/cadastros', label: 'Cadastros' },
+  { to: '/checkin', label: 'Recepção & Check-in' },
+  { to: '/orcamentos', label: 'Orçamentos' },
+  { to: '/operacoes', label: 'Ordens de Serviço' },
+  { to: '/estoque', label: 'Estoque & Reservas' },
+  { to: '/financeiro', label: 'Financeiro' }
 ];
 
-export function Layout({ userName, onNavigate, onLogout, children }: PropsWithChildren<LayoutProps>) {
+export function Layout({ userName, onLogout }: LayoutProps) {
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -27,10 +27,13 @@ export function Layout({ userName, onNavigate, onLogout, children }: PropsWithCh
         <nav>
           <ul>
             {links.map((link) => (
-              <li key={link.id}>
-                <button type="button" onClick={() => onNavigate?.(link.id)}>
+              <li key={link.to}>
+                <NavLink
+                  to={link.to}
+                  className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+                >
                   {link.label}
-                </button>
+                </NavLink>
               </li>
             ))}
           </ul>
@@ -46,12 +49,24 @@ export function Layout({ userName, onNavigate, onLogout, children }: PropsWithCh
         )}
       </aside>
 
-      <main className="content">{children}</main>
+      <main className="content">
+        <Outlet />
+      </main>
     </div>
   );
 }
 
-export function SectionContainer({ id, title, actions, children }: PropsWithChildren<{ id: string; title: string; actions?: React.ReactNode }>) {
+export function SectionContainer({
+  id,
+  title,
+  actions,
+  children
+}: {
+  id: string;
+  title: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="card" id={id}>
       <header className="card-header">

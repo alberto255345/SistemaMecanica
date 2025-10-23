@@ -24,7 +24,7 @@ class Checkin
     private Vehicle $vehicle;
 
     #[ORM\ManyToOne(targetEntity: ServiceOrder::class)]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[ORM\JoinColumn(name: 'service_order_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?ServiceOrder $serviceOrder = null;
 
     #[ORM\Column(type: 'datetime_immutable')]
@@ -114,10 +114,20 @@ class Checkin
         return $this;
     }
 
+    public function getDamages(): ?array
+    {
+        return $this->damages;
+    }
+
     public function setPhotos(?array $photos): self
     {
         $this->photos = $photos;
         return $this;
+    }
+
+    public function getPhotos(): ?array
+    {
+        return $this->photos;
     }
 
     public function toArray(): array

@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   gateway:
     build: ./gateway
@@ -26,6 +24,8 @@ services:
       - ./workshop-service/.env
     depends_on:
       - db_workshop
+    volumes:
+      - ./storage/checkins:/var/www/storage/checkins
 
   inventory-service:
     build: ./inventory-service

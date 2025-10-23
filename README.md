@@ -221,7 +221,31 @@ docker compose exec -T db_financeiro  mysql -uroot -proot db_financeiro  < sql/f
 Depois disso, as APIs já podem persistir dados nos bancos.
 
 > Caso já existam tabelas criadas, ajuste a estrutura (novas colunas em `service_orders` e `checkins`,
-> além das tabelas `suppliers` e `quotes`) via Doctrine Migrations ou `ALTER TABLE` antes de subir os serviços.
+> além das tabelas `suppliers`, `quotes` e `checkin_history`) via Doctrine Migrations ou
+> `ALTER TABLE` antes de subir os serviços. Ex.:
+>
+> ```sql
+> ALTER TABLE checkins
+>   ADD COLUMN damages JSON NULL,
+>   ADD COLUMN photos JSON NULL,
+>   DROP FOREIGN KEY FK_checkin_order,
+>   ADD CONSTRAINT FK_checkin_service_order FOREIGN KEY (service_order_id)
+>     REFERENCES service_orders(id) ON DELETE SET NULL;
+>
+> CREATE TABLE IF NOT EXISTS checkin_history (
+>   id INT AUTO_INCREMENT PRIMARY KEY,
+>   checkin_id INT NOT NULL,
+>   action VARCHAR(40) NOT NULL,
+>   payload JSON NOT NULL,
+>   createdAt DATETIME NOT NULL,
+>   CONSTRAINT FK_checkin_history_checkin
+>     FOREIGN KEY (checkin_id) REFERENCES checkins(id) ON DELETE CASCADE
+> );
+> ```
+>
+> As fotos de check-in são persistidas no diretório configurado por `CHECKIN_STORAGE_PATH`
+> (padrão: `/var/www/storage/checkins`). O `docker-compose.yml` já monta esse caminho em
+> `storage/checkins/` na máquina host; em produção, aponte-o para um volume durável.
 
 ## Frontend (React + Vite)
 
@@ -243,9 +267,12 @@ Depois disso, as APIs já podem persistir dados nos bancos.
 - Sessões expiradas ou inválidas redirecionam o usuário automaticamente para o login, exibindo o motivo e solicitando nova autenticação.
 - Após autenticar-se, o dashboard apresenta os módulos:
   - **Cadastros** – gestão de clientes, veículos e fornecedores;
-  - **Recepção & Check-in** – checklist com quilometragem, combustível, avarias e fotos;
+  - **Recepção & Check-in** – checklist com quilometragem, combustível, avarias, upload de fotos
+    (armazenadas em volume compartilhado), edição de dados e histórico completo de alterações;
   - **Comercial / Orçamentos** – criação de orçamento item a item, atualização de status e conversão em OS;
   - **Operações / OS**, **Estoque & Reservas** e **Financeiro (AR)** já integrados aos serviços existentes.
+  - As fotos enviadas nos check-ins ficam armazenadas em `storage/checkins/` (volume compartilhado
+    montado no container `workshop-service`) e podem ser acessadas pelos links exibidos na tabela.
 
 ## Endpoints principais
 
@@ -257,6 +284,10 @@ O gateway expõe:
 - `GET|POST /workshop/api/vehicles` – veículos por cliente.
 - `GET|POST /workshop/api/suppliers` – fornecedores.
 - `GET|POST /workshop/api/checkins` – recepção e checklist.
+- `PATCH /workshop/api/checkins/{id}` – editar chegada, checklist, danos, OS vinculada.
+- `GET /workshop/api/checkins/{id}/history` – histórico de alterações e uploads.
+- `POST /workshop/api/checkins/{id}/photos` – upload (multipart/form-data) de imagens do check-in.
+- `GET /workshop/api/checkins/{id}/photos/{filename}` – download seguro das imagens armazenadas.
 - `GET|POST /workshop/api/quotes` – orçamentos.
 - `GET /workshop/api/quotes/{id}` – detalhes do orçamento.
 - `PATCH /workshop/api/quotes/{id}/status` – atualização de status (`draft`, `sent`, `approved`, ...).

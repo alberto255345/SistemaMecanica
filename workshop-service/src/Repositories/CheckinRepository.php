@@ -28,6 +28,11 @@ class CheckinRepository
         return $this->repository->findBy([], ['arrivedAt' => 'DESC'], 50);
     }
 
+    public function find(int $id): ?Checkin
+    {
+        return $this->repository->find($id);
+    }
+
     public function create(array $payload): Checkin
     {
         $client = $this->entityManager->find(Client::class, (int)$payload['clientId']);
@@ -60,6 +65,50 @@ class CheckinRepository
         }
 
         $this->entityManager->persist($checkin);
+        $this->entityManager->flush();
+
+        return $checkin;
+    }
+
+    public function update(Checkin $checkin, array $payload): Checkin
+    {
+        if (!empty($payload['arrivedAt'])) {
+            $checkin->setArrivedAt(new DateTimeImmutable($payload['arrivedAt']));
+        }
+
+        if (array_key_exists('checklist', $payload)) {
+            $checkin->setChecklist($payload['checklist'] ?? null);
+        }
+
+        if (array_key_exists('notes', $payload)) {
+            $checkin->setNotes($payload['notes'] ?? null);
+        }
+
+        if (array_key_exists('damages', $payload)) {
+            $checkin->setDamages($payload['damages'] ?? null);
+        }
+
+        if (array_key_exists('serviceOrderId', $payload)) {
+            $serviceOrderId = $payload['serviceOrderId'];
+            if ($serviceOrderId) {
+                $serviceOrder = $this->entityManager->find(ServiceOrder::class, (int)$serviceOrderId);
+                $checkin->setServiceOrder($serviceOrder ?: null);
+            } else {
+                $checkin->setServiceOrder(null);
+            }
+        }
+
+        $this->entityManager->flush();
+
+        return $checkin;
+    }
+
+    public function appendPhoto(Checkin $checkin, array $photo): Checkin
+    {
+        $photos = $checkin->getPhotos() ?? [];
+        $photos[] = $photo;
+        $checkin->setPhotos($photos);
+
         $this->entityManager->flush();
 
         return $checkin;

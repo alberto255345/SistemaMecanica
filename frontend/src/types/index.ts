@@ -106,9 +106,23 @@ export interface CheckinDamage {
 }
 
 export interface CheckinPhoto {
-  url?: string;
-  tag?: string;
-  [key: string]: unknown;
+  url: string;
+  originalName?: string;
+  mimeType?: string;
+  label?: string | null;
+  storedAt?: string;
+}
+
+export interface CheckinHistoryEntry {
+  id: number;
+  action: string;
+  payload: {
+    before?: Checkin;
+    after?: Checkin;
+    photo?: CheckinPhoto;
+    [key: string]: unknown;
+  };
+  createdAt: string;
 }
 
 export interface Checkin {
@@ -197,12 +211,20 @@ export interface CreateSupplierPayload {
 export interface CreateCheckinPayload {
   clientId: number;
   vehicleId: number;
-  serviceOrderId?: number;
+  serviceOrderId?: number | null;
   arrivedAt?: string;
-  checklist?: CheckinChecklistItem[];
-  notes?: string;
-  damages?: CheckinDamage[];
-  photos?: CheckinPhoto[];
+  checklist?: CheckinChecklistItem[] | null;
+  notes?: string | null;
+  damages?: CheckinDamage[] | null;
+  photos?: CheckinPhoto[] | null;
+}
+
+export interface UpdateCheckinPayload {
+  arrivedAt?: string;
+  checklist?: CheckinChecklistItem[] | null;
+  notes?: string | null;
+  damages?: CheckinDamage[] | null;
+  serviceOrderId?: number | null;
 }
 
 export interface CreateQuotePayload {
