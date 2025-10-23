@@ -1,0 +1,10 @@
+/vendor/
+*/vendor/
+*/var/cache/
+*/var/log/
+.env
+*/.env
+*.log
+.DS_Store
+node_modules/
+data/

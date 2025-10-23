@@ -1,0 +1,72 @@
+version: '3.9'
+
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "9087:80"
+    depends_on:
+      - auth-service
+      - workshop-service
+      - inventory-service
+      - financeiro-service
+
+  auth-service:
+    build: ./auth-service
+    expose:
+      - "8080"
+    env_file:
+      - ./auth-service/.env
+
+  workshop-service:
+    build: ./workshop-service
+    expose:
+      - "8080"
+    env_file:
+      - ./workshop-service/.env
+    depends_on:
+      - db_workshop
+
+  inventory-service:
+    build: ./inventory-service
+    expose:
+      - "8080"
+    env_file:
+      - ./inventory-service/.env
+    depends_on:
+      - db_inventory
+      - workshop-service
+
+  financeiro-service:
+    build: ./financeiro-service
+    expose:
+      - "8080"
+    env_file:
+      - ./financeiro-service/.env
+    depends_on:
+      - db_financeiro
+      - inventory-service
+
+  db_workshop:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: db_workshop
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./data/mysql/workshop:/var/lib/mysql
+
+  db_inventory:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: db_inventory
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./data/mysql/inventory:/var/lib/mysql
+
+  db_financeiro:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: db_financeiro
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./data/mysql/financeiro:/var/lib/mysql
