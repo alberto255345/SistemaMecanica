@@ -124,13 +124,56 @@ export interface Product {
   minStock?: number | null;
 }
 
+export interface CreateProductPayload {
+  sku: string;
+  name: string;
+  unit: string;
+  price: number;
+  stock?: number;
+  minStock?: number | null;
+}
+
 export interface Reservation {
   id: number;
   productId: number;
+  product: {
+    id: number;
+    name: string;
+    sku: string;
+    unit: string;
+  };
   quantity: number;
   status: 'active' | 'allocated' | 'released' | 'canceled';
   reference?: string | null;
   referenceType?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InventoryMovement {
+  id: number;
+  productId: number;
+  product: {
+    id: number;
+    name: string;
+    sku: string;
+    unit: string;
+  };
+  type: 'in' | 'out' | 'adjust';
+  reason: string;
+  quantity: number;
+  unitPrice?: number | null;
+  reference?: string | null;
+  movedAt: string;
+}
+
+export interface RecordInventoryMovementPayload {
+  productId: number;
+  type: 'in' | 'out' | 'adjust';
+  reason: 'purchase' | 'sale' | 'os' | 'return' | 'loss' | 'audit' | 'other';
+  quantity: number;
+  unitPrice?: number | null;
+  reference?: string | null;
 }
 
 export interface AccountReceivable {

@@ -313,6 +313,7 @@ O gateway expõe:
 - `GET|POST /inventory/api/products`
 - `GET|POST /inventory/api/products/{id}/movements`
 - `GET|POST /inventory/api/reservations`
+- `GET /inventory/api/movements` – timeline unificada das últimas movimentações (param `limit` opcional).
 - `GET|POST /financeiro/api/receivables`
 - `GET|POST /financeiro/api/payables`
 - `GET|POST /financeiro/api/cash-flow`

@@ -25,6 +25,19 @@ class ReservationRepository
         return $this->repository->findBy(['status' => 'active'], ['createdAt' => 'DESC']);
     }
 
+    /**
+     * @return Reservation[]
+     */
+    public function listRecent(?string $status = null, int $limit = 25): array
+    {
+        $criteria = [];
+        if ($status && $status !== 'all') {
+            $criteria['status'] = $status;
+        }
+
+        return $this->repository->findBy($criteria, ['createdAt' => 'DESC'], $limit);
+    }
+
     public function create(array $payload): Reservation
     {
         $product = $this->entityManager->find(Product::class, (int)$payload['productId']);

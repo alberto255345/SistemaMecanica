@@ -58,6 +58,20 @@ return function (App $app): void {
         }
     });
 
+    $app->get('/api/movements', function (Request $request, Response $response) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+        try {
+            $controller = new InventoryMovementController(
+                new InventoryMovementService(new InventoryMovementRepository($entityManager))
+            );
+
+            return $controller->listRecent($request, $response);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
     $app->post('/api/products/{productId}/movements', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
         $entityManager = $entityManagerFactory();
         try {

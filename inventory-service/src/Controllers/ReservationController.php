@@ -15,7 +15,13 @@ class ReservationController
 
     public function list(Request $request, Response $response): Response
     {
-        $response->getBody()->write(json_encode($this->service->listActive()));
+        $queryParams = $request->getQueryParams();
+        $status = $queryParams['status'] ?? null;
+        $limit = isset($queryParams['limit']) ? (int)$queryParams['limit'] : 25;
+
+        $reservations = $this->service->list($status, $limit);
+
+        $response->getBody()->write(json_encode($reservations));
         return $response->withHeader('Content-Type', 'application/json');
     }
 

@@ -772,6 +772,97 @@ textarea:disabled {
   gap: 1.5rem;
 }
 
+.inventory-section {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.inventory-forms {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.inventory-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.inventory-form label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.inventory-form input,
+.inventory-form select {
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.65rem;
+  border: 1px solid #cbd5f5;
+  background: #f8fafc;
+}
+
+.inventory-form button {
+  justify-self: flex-start;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: white;
+  padding: 0.6rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.inventory-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.inventory-panels {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.inventory-panel-card {
+  background: white;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 15px 30px -25px rgba(15, 23, 42, 0.35);
+  display: grid;
+  gap: 1rem;
+}
+
+.inventory-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.table-wrapper.compact {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.inventory-table th,
+.inventory-table td {
+  white-space: nowrap;
+}
+
+.inventory-table td strong {
+  font-weight: 600;
+}
+
+.low-stock-row {
+  background: #fef2f2;
+}
+
+.low-stock-row td {
+  color: #b91c1c;
+}
+
 .tab-nav {
   display: inline-flex;
   gap: 0.75rem;
@@ -826,6 +917,79 @@ textarea:disabled {
   grid-template-columns: 1fr auto auto;
   gap: 1rem;
   align-items: center;
+}
+
+.reservation-groups {
+  display: grid;
+  gap: 1rem;
+}
+
+.reservation-card {
+  background: #f8fafc;
+  border-radius: 0.85rem;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.reservation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reservation-type {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.reservation-products {
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.reservation-products li {
+  display: grid;
+  grid-template-columns: 2fr auto auto;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.reservation-status {
+  justify-self: end;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.reservation-status.status-active {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.reservation-status.status-allocated {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.reservation-status.status-released {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.reservation-status.status-canceled {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .stock {

@@ -22,6 +22,16 @@ class InventoryMovementController
         return $response->withHeader('Content-Type', 'application/json');
     }
 
+    public function listRecent(Request $request, Response $response): Response
+    {
+        $queryParams = $request->getQueryParams();
+        $limit = isset($queryParams['limit']) ? (int)$queryParams['limit'] : 25;
+        $movements = $this->service->listRecent($limit);
+
+        $response->getBody()->write(json_encode($movements));
+        return $response->withHeader('Content-Type', 'application/json');
+    }
+
     public function record(Request $request, Response $response, array $args): Response
     {
         $productId = (int)$args['productId'];

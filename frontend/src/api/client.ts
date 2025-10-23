@@ -4,9 +4,12 @@ import type {
   AuthResponse,
   CreateCheckinPayload,
   CreateClientPayload,
+  CreateProductPayload,
   CreateQuotePayload,
   CreateSupplierPayload,
   CreateVehiclePayload,
+  InventoryMovement,
+  RecordInventoryMovementPayload,
   UpdateCheckinPayload,
   UpdateClientPayload,
   UpdateVehiclePayload,
@@ -55,6 +58,11 @@ export async function getClientHistory(id: number) {
 
 export async function createVehicle(payload: CreateVehiclePayload) {
   const { data } = await api.post('/workshop/api/vehicles', payload);
+  return data;
+}
+
+export async function createProduct(payload: CreateProductPayload) {
+  const { data } = await api.post('/inventory/api/products', payload);
   return data;
 }
 
@@ -126,5 +134,18 @@ export async function updateQuoteStatus(id: number, status: string) {
 
 export async function convertQuoteToServiceOrder(id: number, overrides: Record<string, unknown> = {}) {
   const { data } = await api.post(`/workshop/api/quotes/${id}/convert`, overrides);
+  return data;
+}
+
+export async function getInventoryMovements(limit = 40) {
+  const { data } = await api.get<InventoryMovement[]>('/inventory/api/movements', {
+    params: { limit }
+  });
+  return data;
+}
+
+export async function recordInventoryMovement(payload: RecordInventoryMovementPayload) {
+  const { productId, ...body } = payload;
+  const { data } = await api.post(`/inventory/api/products/${productId}/movements`, body);
   return data;
 }

@@ -70,16 +70,31 @@ class Product
         return $this;
     }
 
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
     public function setUnit(string $unit): self
     {
         $this->unit = strtoupper($unit);
         return $this;
     }
 
+    public function getUnit(): string
+    {
+        return $this->unit;
+    }
+
     public function setPrice(float $price): self
     {
         $this->price = number_format($price, 2, '.', '');
         return $this;
+    }
+
+    public function getPrice(): float
+    {
+        return (float)$this->price;
     }
 
     public function setStock(float $stock): self
@@ -93,6 +108,16 @@ class Product
         $current = (float)$this->stock;
         $this->stock = number_format($current + $delta, 2, '.', '');
         return $this;
+    }
+
+    public function getStock(): float
+    {
+        return (float)$this->stock;
+    }
+
+    public function getSku(): string
+    {
+        return $this->sku;
     }
 
     public function setMinStock(?float $minStock): self

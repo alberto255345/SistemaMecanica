@@ -18,6 +18,14 @@ class InventoryMovementService
         );
     }
 
+    public function listRecent(int $limit = 25): array
+    {
+        return array_map(
+            static fn($movement) => $movement->toArray(),
+            $this->repository->listRecent($limit)
+        );
+    }
+
     public function record(array $payload): array
     {
         $movement = $this->repository->record($payload);

@@ -86,6 +86,12 @@ class Reservation
         return [
             'id' => $this->id,
             'productId' => $this->product->getId(),
+            'product' => [
+                'id' => $this->product->getId(),
+                'name' => $this->product->getName(),
+                'sku' => $this->product->getSku(),
+                'unit' => $this->product->getUnit(),
+            ],
             'status' => $this->status,
             'quantity' => (float)$this->quantity,
             'reference' => $this->reference,

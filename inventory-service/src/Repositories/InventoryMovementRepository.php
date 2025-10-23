@@ -28,6 +28,14 @@ class InventoryMovementRepository
         );
     }
 
+    /**
+     * @return InventoryMovement[]
+     */
+    public function listRecent(int $limit = 25): array
+    {
+        return $this->repository->findBy([], ['movedAt' => 'DESC'], $limit);
+    }
+
     public function record(array $payload): InventoryMovement
     {
         $product = $this->entityManager->find(Product::class, (int)$payload['productId']);

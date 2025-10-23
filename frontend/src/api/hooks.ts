@@ -5,6 +5,7 @@ import {
   createCheckin,
   createClient,
   createQuote,
+  createProduct,
   createSupplier,
   createVehicle,
   login,
@@ -17,7 +18,9 @@ import {
   getCheckinHistory,
   getClientHistory,
   getVehicleHistory,
-  getSupplierHistory
+  getSupplierHistory,
+  getInventoryMovements,
+  recordInventoryMovement
 } from './client';
 import type {
   AccountReceivable,
@@ -27,8 +30,11 @@ import type {
   CheckinHistoryEntry,
   CheckinPhoto,
   CreateCheckinPayload,
+  CreateProductPayload,
+  InventoryMovement,
   Product,
   Quote,
+  RecordInventoryMovementPayload,
   Reservation,
   ServiceOrder,
   Supplier,
@@ -67,8 +73,14 @@ const products = async (): Promise<Product[]> => {
 };
 
 const reservations = async (): Promise<Reservation[]> => {
-  const { data } = await api.get<Reservation[]>('/inventory/api/reservations');
+  const { data } = await api.get<Reservation[]>('/inventory/api/reservations', {
+    params: { status: 'all', limit: 50 }
+  });
   return data;
+};
+
+const inventoryMovements = async (): Promise<InventoryMovement[]> => {
+  return getInventoryMovements(40);
 };
 
 const receivables = async (): Promise<AccountReceivable[]> => {
@@ -121,12 +133,46 @@ export const useProducts = (enabled: boolean) =>
     enabled
   });
 
+export const useCreateProduct = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<Product, Error, CreateProductPayload>({
+    mutationKey: ['products', 'create'],
+    mutationFn: createProduct,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+    }
+  });
+};
+
 export const useReservations = (enabled: boolean) =>
   useQuery({
     queryKey: ['reservations'],
     queryFn: reservations,
     enabled
   });
+
+export const useInventoryMovements = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['inventory-movements'],
+    queryFn: inventoryMovements,
+    enabled
+  });
+
+export const useRecordInventoryMovement = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<InventoryMovement, Error, RecordInventoryMovementPayload>({
+    mutationKey: ['inventory-movements', 'record'],
+    mutationFn: recordInventoryMovement,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.invalidateQueries({ queryKey: ['reservations'] });
+    }
+  });
+};
 
 export const useReceivables = (enabled: boolean) =>
   useQuery({

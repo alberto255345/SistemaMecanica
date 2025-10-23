@@ -82,6 +82,12 @@ class InventoryMovement
         return [
             'id' => $this->id,
             'productId' => $this->product->getId(),
+            'product' => [
+                'id' => $this->product->getId(),
+                'name' => $this->product->getName(),
+                'sku' => $this->product->getSku(),
+                'unit' => $this->product->getUnit(),
+            ],
             'type' => $this->type,
             'reason' => $this->reason,
             'quantity' => (float)$this->quantity,

@@ -10,11 +10,11 @@ class ReservationService
     {
     }
 
-    public function listActive(): array
+    public function list(?string $status = null, int $limit = 25): array
     {
         return array_map(
             static fn($reservation) => $reservation->toArray(),
-            $this->repository->listActive()
+            $this->repository->listRecent($status, $limit)
         );
     }
 
