@@ -772,6 +772,45 @@ textarea:disabled {
   gap: 1.5rem;
 }
 
+.tab-nav {
+  display: inline-flex;
+  gap: 0.75rem;
+  padding: 0.35rem;
+  border-radius: 0.85rem;
+  background: #f1f5f9;
+  margin-bottom: 1.5rem;
+}
+
+.tab-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.55rem 1.35rem;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  font-weight: 600;
+  color: #475569;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.tab-button:hover {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+}
+
+.tab-button.active {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 12px 22px -18px rgba(37, 99, 235, 0.8);
+}
+
+.tab-panel {
+  display: grid;
+  gap: 1.5rem;
+}
+
 .master-data-grid-two {
   display: grid;
   gap: 1.5rem;

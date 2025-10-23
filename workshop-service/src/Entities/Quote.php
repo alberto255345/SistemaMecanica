@@ -45,7 +45,7 @@ class Quote
     private ?string $notes = null;
 
     #[ORM\ManyToOne(targetEntity: ServiceOrder::class)]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[ORM\JoinColumn(name: 'service_order_id', nullable: true, onDelete: 'SET NULL')]
     private ?ServiceOrder $serviceOrder = null;
 
     #[ORM\Column(type: 'datetime_immutable')]
