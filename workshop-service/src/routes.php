@@ -17,7 +17,9 @@ use App\Repositories\ModelRepository;
 use App\Repositories\QuoteRepository;
 use App\Repositories\ServiceOrderRepository;
 use App\Repositories\SupplierRepository;
+use App\Repositories\SupplierHistoryRepository;
 use App\Repositories\VehicleRepository;
+use App\Repositories\VehicleHistoryRepository;
 use App\Services\BrandService;
 use App\Services\CheckinService;
 use App\Services\ClientService;
@@ -119,7 +121,8 @@ return function (App $app): void {
                 new VehicleService(
                     new VehicleRepository($entityManager),
                     new BrandRepository($entityManager),
-                    new ModelRepository($entityManager)
+                    new ModelRepository($entityManager),
+                    new VehicleHistoryRepository($entityManager)
                 )
             );
 
@@ -138,11 +141,52 @@ return function (App $app): void {
                 new VehicleService(
                     new VehicleRepository($entityManager),
                     new BrandRepository($entityManager),
-                    new ModelRepository($entityManager)
+                    new ModelRepository($entityManager),
+                    new VehicleHistoryRepository($entityManager)
                 )
             );
 
             return $controller->create($request, $response);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->patch('/api/vehicles/{id}', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new VehicleController(
+                new VehicleService(
+                    new VehicleRepository($entityManager),
+                    new BrandRepository($entityManager),
+                    new ModelRepository($entityManager),
+                    new VehicleHistoryRepository($entityManager)
+                )
+            );
+
+            return $controller->update($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->get('/api/vehicles/{id}/history', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new VehicleController(
+                new VehicleService(
+                    new VehicleRepository($entityManager),
+                    new BrandRepository($entityManager),
+                    new ModelRepository($entityManager),
+                    new VehicleHistoryRepository($entityManager)
+                )
+            );
+
+            return $controller->history($request, $response, $args);
         } finally {
             $entityManager->clear();
             $entityManager->getConnection()->close();
@@ -154,7 +198,10 @@ return function (App $app): void {
 
         try {
             $controller = new SupplierController(
-                new SupplierService(new SupplierRepository($entityManager))
+                new SupplierService(
+                    new SupplierRepository($entityManager),
+                    new SupplierHistoryRepository($entityManager)
+                )
             );
 
             return $controller->list($request, $response);
@@ -169,10 +216,49 @@ return function (App $app): void {
 
         try {
             $controller = new SupplierController(
-                new SupplierService(new SupplierRepository($entityManager))
+                new SupplierService(
+                    new SupplierRepository($entityManager),
+                    new SupplierHistoryRepository($entityManager)
+                )
             );
 
             return $controller->create($request, $response);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->patch('/api/suppliers/{id}', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new SupplierController(
+                new SupplierService(
+                    new SupplierRepository($entityManager),
+                    new SupplierHistoryRepository($entityManager)
+                )
+            );
+
+            return $controller->update($request, $response, $args);
+        } finally {
+            $entityManager->clear();
+            $entityManager->getConnection()->close();
+        }
+    });
+
+    $app->get('/api/suppliers/{id}/history', function (Request $request, Response $response, array $args) use ($entityManagerFactory) {
+        $entityManager = $entityManagerFactory();
+
+        try {
+            $controller = new SupplierController(
+                new SupplierService(
+                    new SupplierRepository($entityManager),
+                    new SupplierHistoryRepository($entityManager)
+                )
+            );
+
+            return $controller->history($request, $response, $args);
         } finally {
             $entityManager->clear();
             $entityManager->getConnection()->close();

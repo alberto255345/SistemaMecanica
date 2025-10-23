@@ -38,4 +38,39 @@ class SupplierController
             ->withStatus(201)
             ->withHeader('Content-Type', 'application/json');
     }
+
+    public function update(Request $request, Response $response, array $args): Response
+    {
+        $id = (int)$args['id'];
+        $data = $request->getParsedBody() ?? [];
+
+        try {
+            $supplier = $this->service->update($id, $data);
+        } catch (RuntimeException $exception) {
+            $response->getBody()->write(json_encode(['error' => $exception->getMessage()]));
+            return $response
+                ->withStatus(404)
+                ->withHeader('Content-Type', 'application/json');
+        }
+
+        $response->getBody()->write(json_encode($supplier));
+        return $response->withHeader('Content-Type', 'application/json');
+    }
+
+    public function history(Request $request, Response $response, array $args): Response
+    {
+        $id = (int)$args['id'];
+
+        try {
+            $history = $this->service->history($id);
+        } catch (RuntimeException $exception) {
+            $response->getBody()->write(json_encode(['error' => $exception->getMessage()]));
+            return $response
+                ->withStatus(404)
+                ->withHeader('Content-Type', 'application/json');
+        }
+
+        $response->getBody()->write(json_encode($history));
+        return $response->withHeader('Content-Type', 'application/json');
+    }
 }

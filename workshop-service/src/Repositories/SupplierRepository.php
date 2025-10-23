@@ -24,6 +24,11 @@ class SupplierRepository
         return $this->repository->findBy([], ['name' => 'ASC']);
     }
 
+    public function find(int $id): ?Supplier
+    {
+        return $this->repository->find($id);
+    }
+
     public function create(array $payload): Supplier
     {
         if (empty($payload['name']) || empty($payload['doc'])) {
@@ -41,5 +46,11 @@ class SupplierRepository
         $this->entityManager->flush();
 
         return $supplier;
+    }
+
+    public function save(Supplier $supplier): void
+    {
+        $this->entityManager->persist($supplier);
+        $this->entityManager->flush();
     }
 }

@@ -8,7 +8,9 @@ import type {
   CreateSupplierPayload,
   CreateVehiclePayload,
   UpdateCheckinPayload,
-  UpdateClientPayload
+  UpdateClientPayload,
+  UpdateVehiclePayload,
+  UpdateSupplierPayload
 } from '../types';
 
 const configuredBase = import.meta.env.VITE_API_URL?.trim();
@@ -56,8 +58,28 @@ export async function createVehicle(payload: CreateVehiclePayload) {
   return data;
 }
 
+export async function updateVehicle(id: number, payload: UpdateVehiclePayload) {
+  const { data } = await api.patch(`/workshop/api/vehicles/${id}`, payload);
+  return data;
+}
+
+export async function getVehicleHistory(id: number) {
+  const { data } = await api.get(`/workshop/api/vehicles/${id}/history`);
+  return data;
+}
+
 export async function createSupplier(payload: CreateSupplierPayload) {
   const { data } = await api.post('/workshop/api/suppliers', payload);
+  return data;
+}
+
+export async function updateSupplier(id: number, payload: UpdateSupplierPayload) {
+  const { data } = await api.patch(`/workshop/api/suppliers/${id}`, payload);
+  return data;
+}
+
+export async function getSupplierHistory(id: number) {
+  const { data } = await api.get(`/workshop/api/suppliers/${id}/history`);
   return data;
 }
 

@@ -17,6 +17,24 @@ CREATE TABLE IF NOT EXISTS client_history (
   CONSTRAINT FK_client_history_client FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS vehicle_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  vehicle_id INT NOT NULL,
+  action VARCHAR(40) NOT NULL,
+  payload JSON NOT NULL,
+  createdAt DATETIME NOT NULL,
+  CONSTRAINT FK_vehicle_history_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS supplier_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  supplier_id INT NOT NULL,
+  action VARCHAR(40) NOT NULL,
+  payload JSON NOT NULL,
+  createdAt DATETIME NOT NULL,
+  CONSTRAINT FK_supplier_history_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS vehicles (
   id INT AUTO_INCREMENT PRIMARY KEY,
   client_id INT NOT NULL,

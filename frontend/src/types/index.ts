@@ -48,6 +48,17 @@ export interface Vehicle {
   updatedAt: string;
 }
 
+export interface VehicleHistoryEntry {
+  id: number;
+  action: string;
+  payload: {
+    before?: Vehicle;
+    after?: Vehicle;
+    [key: string]: unknown;
+  };
+  createdAt: string;
+}
+
 export interface Supplier {
   id: number;
   name: string;
@@ -57,6 +68,17 @@ export interface Supplier {
   address?: Record<string, unknown> | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SupplierHistoryEntry {
+  id: number;
+  action: string;
+  payload: {
+    before?: Supplier;
+    after?: Supplier;
+    [key: string]: unknown;
+  };
+  createdAt: string;
 }
 
 export interface ServiceOrder {
@@ -229,12 +251,28 @@ export interface CreateVehiclePayload {
   engine?: string;
 }
 
+export interface UpdateVehiclePayload {
+  plate?: string;
+  brandId?: number;
+  modelId?: number;
+  year?: number;
+  engine?: string | null;
+}
+
 export interface CreateSupplierPayload {
   name: string;
   doc: string;
   email?: string;
   phone?: string;
   address?: Record<string, unknown>;
+}
+
+export interface UpdateSupplierPayload {
+  name?: string;
+  doc?: string;
+  email?: string | null;
+  phone?: string | null;
+  address?: Record<string, unknown> | null;
 }
 
 export interface UpdateClientPayload {

@@ -9,11 +9,15 @@ import {
   createVehicle,
   login,
   updateClient,
+  updateVehicle,
+  updateSupplier,
   updateQuoteStatus,
   uploadCheckinPhoto,
   updateCheckin,
   getCheckinHistory,
-  getClientHistory
+  getClientHistory,
+  getVehicleHistory,
+  getSupplierHistory
 } from './client';
 import type {
   AccountReceivable,
@@ -28,9 +32,13 @@ import type {
   Reservation,
   ServiceOrder,
   Supplier,
+  SupplierHistoryEntry,
   UpdateClientPayload,
+  UpdateVehiclePayload,
+  UpdateSupplierPayload,
   UpdateCheckinPayload,
-  Vehicle
+  Vehicle,
+  VehicleHistoryEntry
 } from '../types';
 
 const latestClients = async (): Promise<Client[]> => {
@@ -191,6 +199,25 @@ export const useCreateVehicle = () => {
   });
 };
 
+export const useUpdateVehicle = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<Vehicle, Error, { id: number; payload: UpdateVehiclePayload }>({
+    mutationKey: ['vehicles', 'update'],
+    mutationFn: ({ id, payload }) => updateVehicle(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+    }
+  });
+};
+
+export const useVehicleHistory = (id?: number, enabled = false) =>
+  useQuery<VehicleHistoryEntry[]>({
+    queryKey: ['vehicles', id, 'history'],
+    queryFn: () => getVehicleHistory(id!),
+    enabled: enabled && !!id
+  });
+
 export const useCreateSupplier = () => {
   const queryClient = useQueryClient();
 
@@ -202,6 +229,25 @@ export const useCreateSupplier = () => {
     }
   });
 };
+
+export const useUpdateSupplier = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<Supplier, Error, { id: number; payload: UpdateSupplierPayload }>({
+    mutationKey: ['suppliers', 'update'],
+    mutationFn: ({ id, payload }) => updateSupplier(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+    }
+  });
+};
+
+export const useSupplierHistory = (id?: number, enabled = false) =>
+  useQuery<SupplierHistoryEntry[]>({
+    queryKey: ['suppliers', id, 'history'],
+    queryFn: () => getSupplierHistory(id!),
+    enabled: enabled && !!id
+  });
 
 export const useCreateCheckin = () => {
   const queryClient = useQueryClient();
