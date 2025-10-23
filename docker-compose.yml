@@ -47,6 +47,13 @@ services:
       - db_financeiro
       - inventory-service
 
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - gateway
+
   db_workshop:
     image: mysql:8.0
     environment:

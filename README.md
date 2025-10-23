@@ -9,6 +9,7 @@ Este repositório entrega uma base completa para um sistema de oficina mecânica
 - **workshop-service/** – Núcleo operacional: clientes, veículos, check-in/checklist e ordens de serviço.
 - **inventory-service/** – Controle de estoque, reservas e movimentações.
 - **financeiro-service/** – Contas a pagar/receber, fluxo de caixa e integração com ordens de serviço.
+- **frontend/** – Dashboard React + Vite (TypeScript) containerizado, consumindo os microserviços via gateway.
 
 Cada microserviço possui banco MySQL dedicado. A comunicação síncrona entre serviços (por enquanto) é feita via HTTP interno (ex.: financeiro consulta ordens de serviço).
 
@@ -31,7 +32,7 @@ Cada microserviço possui banco MySQL dedicado. A comunicação síncrona entre 
 docker compose up --build
 ```
 
-O gateway ficará disponível em `http://localhost:9087`.
+O gateway ficará disponível em `http://localhost:9087` e o frontend em `http://localhost:3000`.
 
 ## Fluxo de autenticação
 
@@ -207,6 +208,26 @@ docker compose exec -T db_financeiro  mysql -uroot -proot db_financeiro  < sql/f
 ```
 
 Depois disso, as APIs já podem persistir dados nos bancos.
+
+## Frontend (React + Vite)
+
+- Código em `frontend/` com React + TypeScript + React Query.
+- Copie `.env.example` para `.env` se desejar alterar a URL da API. Por padrão, o app usa
+  `VITE_API_URL=/api` (rota interna) e `VITE_PROXY_TARGET=http://localhost:9087` durante o
+  desenvolvimento local.
+- Desenvolvimento local:
+
+  ```bash
+  cd frontend
+  npm install
+  npm run dev
+  # abre em http://localhost:5173 (proxy para o gateway)
+  ```
+
+- Build/produção já faz parte de `docker compose up --build` e serve os artefatos via Nginx em `http://localhost:3000`.
+- A interface inicia em uma tela de login dedicada (já preenchida com `admin` / `admin123`). O token JWT é gerenciado internamente — o usuário não precisa lidar com cópias ou colagens.
+- Sessões expiradas ou inválidas redirecionam o usuário automaticamente para o login, exibindo o motivo e solicitando nova autenticação.
+- Informe suas credenciais na tela inicial (padrão: `admin`/`admin123`). Depois de autenticado, o dashboard carrega automaticamente os dados de ordens, estoque e finanças a partir dos microserviços.
 
 ## Endpoints principais
 
