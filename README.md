@@ -22,6 +22,17 @@ Cada microserviço possui banco MySQL dedicado. A comunicação síncrona entre 
 - Docker Compose + Nginx API Gateway
 - JWT (`firebase/php-jwt`) com chaves RSA (auth-service)
 
+## Domínios já implementados
+
+- **Cadastro (Master Data)** – clientes, veículos, fornecedores, produtos.
+- **Recepção & Check-in** – checklist, avarias e fotos do veículo na chegada.
+- **Comercial / Orçamentos** – criação, mudança de status e geração de OS.
+- **Operações / OS** – ordens de serviço com itens, totais e anexos.
+- **Estoque & Reservas** – produtos, reservas e movimentações.
+- **Financeiro – Receitas & Despesas** – contas a receber/pagar e fluxo de caixa.
+
+> O módulo de apontamento de horas permanece fora do escopo por enquanto.
+
 ## Subindo o ambiente
 
 1. **Pré-requisitos**: Docker ≥ 20.x e Docker Compose Plugin.
@@ -209,6 +220,9 @@ docker compose exec -T db_financeiro  mysql -uroot -proot db_financeiro  < sql/f
 
 Depois disso, as APIs já podem persistir dados nos bancos.
 
+> Caso já existam tabelas criadas, ajuste a estrutura (novas colunas em `service_orders` e `checkins`,
+> além das tabelas `suppliers` e `quotes`) via Doctrine Migrations ou `ALTER TABLE` antes de subir os serviços.
+
 ## Frontend (React + Vite)
 
 - Código em `frontend/` com React + TypeScript + React Query.
@@ -227,7 +241,11 @@ Depois disso, as APIs já podem persistir dados nos bancos.
 - Build/produção já faz parte de `docker compose up --build` e serve os artefatos via Nginx em `http://localhost:3000`.
 - A interface inicia em uma tela de login dedicada (já preenchida com `admin` / `admin123`). O token JWT é gerenciado internamente — o usuário não precisa lidar com cópias ou colagens.
 - Sessões expiradas ou inválidas redirecionam o usuário automaticamente para o login, exibindo o motivo e solicitando nova autenticação.
-- Informe suas credenciais na tela inicial (padrão: `admin`/`admin123`). Depois de autenticado, o dashboard carrega automaticamente os dados de ordens, estoque e finanças a partir dos microserviços.
+- Após autenticar-se, o dashboard apresenta os módulos:
+  - **Cadastros** – gestão de clientes, veículos e fornecedores;
+  - **Recepção & Check-in** – checklist com quilometragem, combustível, avarias e fotos;
+  - **Comercial / Orçamentos** – criação de orçamento item a item, atualização de status e conversão em OS;
+  - **Operações / OS**, **Estoque & Reservas** e **Financeiro (AR)** já integrados aos serviços existentes.
 
 ## Endpoints principais
 
@@ -236,10 +254,16 @@ O gateway expõe:
 - `POST /auth/login` – gera JWT.
 - `GET  /auth/verify` – health check/validação manual.
 - `GET|POST /workshop/api/clients` – lista/cadastra clientes.
-- `GET|POST /workshop/api/vehicles`
+- `GET|POST /workshop/api/vehicles` – veículos por cliente.
+- `GET|POST /workshop/api/suppliers` – fornecedores.
+- `GET|POST /workshop/api/checkins` – recepção e checklist.
+- `GET|POST /workshop/api/quotes` – orçamentos.
+- `GET /workshop/api/quotes/{id}` – detalhes do orçamento.
+- `PATCH /workshop/api/quotes/{id}/status` – atualização de status (`draft`, `sent`, `approved`, ...).
+- `POST /workshop/api/quotes/{id}/convert` – gera uma OS a partir do orçamento aprovado.
 - `GET|POST /workshop/api/service-orders`
+- `GET /workshop/api/service-orders/{id}`
 - `PATCH /workshop/api/service-orders/{id}/status`
-- `GET|POST /workshop/api/checkins`
 - `GET|POST /inventory/api/products`
 - `GET|POST /inventory/api/products/{id}/movements`
 - `GET|POST /inventory/api/reservations`

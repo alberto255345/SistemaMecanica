@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Entities\Client;
+use App\Entities\Quote;
 use App\Entities\ServiceOrder;
 use App\Entities\Vehicle;
 use DateTimeImmutable;
@@ -57,7 +58,10 @@ class ServiceOrderRepository
             ->setStatus($payload['status'] ?? 'open')
             ->setNotes($payload['notes'] ?? null)
             ->setItems($payload['items'] ?? null)
-            ->setTotal(number_format((float)($payload['total'] ?? 0), 2, '.', ''));
+            ->setTotals($payload['totals'] ?? null)
+            ->setBilling($payload['billing'] ?? null)
+            ->setAttachments($payload['attachments'] ?? null)
+            ->setTotal(number_format((float)($payload['total'] ?? ($payload['totals']['total'] ?? 0)), 2, '.', ''));
 
         if (!empty($payload['openedAt'])) {
             $order->setOpenedAt(new DateTimeImmutable($payload['openedAt']));
@@ -87,5 +91,45 @@ class ServiceOrderRepository
     private function generateNumber(): string
     {
         return 'OS-' . date('Ymd') . '-' . substr(uniqid(), -6);
+    }
+
+    public function createFromQuote(Quote $quote, array $overrides = []): ServiceOrder
+    {
+        $quoteTotals = $quote->getTotals() ?? $this->calculateTotalsFromItems($quote->getItems());
+
+        $payload = array_merge(
+            [
+                'clientId' => $quote->getClient()->getId(),
+                'vehicleId' => $quote->getVehicle()->getId(),
+                'number' => $overrides['number'] ?? $this->generateNumber(),
+                'status' => $overrides['status'] ?? 'awaiting_parts',
+                'items' => $quote->getItems(),
+                'totals' => $overrides['totals'] ?? $quoteTotals,
+                'total' => $overrides['total']
+                    ?? (($overrides['totals']['total'] ?? null)
+                        ?? ($quoteTotals['total'] ?? 0)),
+                'notes' => $overrides['notes'] ?? $quote->getNotes(),
+            ],
+            $overrides
+        );
+
+        $order = $this->create($payload);
+        return $order;
+    }
+
+    private function calculateTotalsFromItems(array $items): array
+    {
+        $subtotal = 0.0;
+        foreach ($items as $item) {
+            $qty = isset($item['qty']) ? (float)$item['qty'] : 0;
+            $unitPrice = isset($item['unitPrice']) ? (float)$item['unitPrice'] : 0;
+            $subtotal += $qty * $unitPrice;
+        }
+
+        return [
+            'subtotal' => $subtotal,
+            'discount' => 0,
+            'total' => $subtotal,
+        ];
     }
 }

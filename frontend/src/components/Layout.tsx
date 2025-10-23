@@ -8,10 +8,12 @@ interface LayoutProps {
 
 const links = [
   { id: 'dashboard', label: 'Dashboard' },
+  { id: 'master-data', label: 'Cadastros' },
+  { id: 'checkin', label: 'Check-in' },
+  { id: 'quotes', label: 'Orçamentos' },
   { id: 'orders', label: 'Ordens' },
   { id: 'inventory', label: 'Estoque' },
-  { id: 'finance', label: 'Financeiro' },
-  { id: 'clients', label: 'Clientes' }
+  { id: 'finance', label: 'Financeiro' }
 ];
 
 export function Layout({ userName, onNavigate, onLogout, children }: PropsWithChildren<LayoutProps>) {

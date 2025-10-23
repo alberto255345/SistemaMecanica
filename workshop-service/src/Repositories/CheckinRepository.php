@@ -44,7 +44,9 @@ class CheckinRepository
             ->setClient($client)
             ->setVehicle($vehicle)
             ->setChecklist($payload['checklist'] ?? null)
-            ->setNotes($payload['notes'] ?? null);
+            ->setNotes($payload['notes'] ?? null)
+            ->setDamages($payload['damages'] ?? null)
+            ->setPhotos($payload['photos'] ?? null);
 
         if (!empty($payload['arrivedAt'])) {
             $checkin->setArrivedAt(new DateTimeImmutable($payload['arrivedAt']));

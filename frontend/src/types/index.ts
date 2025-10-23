@@ -7,6 +7,29 @@ export interface Client {
   createdAt: string;
 }
 
+export interface Vehicle {
+  id: number;
+  clientId: number;
+  plate: string;
+  brand: string;
+  model: string;
+  year: number;
+  engine?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Supplier {
+  id: number;
+  name: string;
+  doc: string;
+  email?: string | null;
+  phone?: string | null;
+  address?: Record<string, unknown> | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ServiceOrder {
   id: number;
   number: string;
@@ -24,8 +47,11 @@ export interface ServiceOrder {
   totals?: {
     services?: number;
     parts?: number;
+    discount?: number;
     total?: number;
-  };
+  } | null;
+  billing?: Record<string, unknown> | null;
+  attachments?: Array<Record<string, unknown>> | null;
   client: Client;
   vehicle: {
     id: number;
@@ -34,6 +60,7 @@ export interface ServiceOrder {
     model: string;
     year: number;
   };
+  items?: QuoteItem[];
 }
 
 export interface Product {
@@ -64,6 +91,74 @@ export interface AccountReceivable {
   status: 'open' | 'partial' | 'received' | 'canceled';
 }
 
+export interface CheckinChecklistItem {
+  key: string;
+  value: string | number;
+  ok?: boolean;
+  obs?: string | null;
+}
+
+export interface CheckinDamage {
+  description?: string;
+  area?: string;
+  severity?: string;
+  [key: string]: unknown;
+}
+
+export interface CheckinPhoto {
+  url?: string;
+  tag?: string;
+  [key: string]: unknown;
+}
+
+export interface Checkin {
+  id: number;
+  clientId: number;
+  vehicleId: number;
+  serviceOrderId?: number | null;
+  arrivedAt: string;
+  checklist?: CheckinChecklistItem[] | null;
+  notes?: string | null;
+  damages?: CheckinDamage[] | null;
+  photos?: CheckinPhoto[] | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuoteItem {
+  type: 'service' | 'part';
+  description: string;
+  qty: number;
+  unitPrice: number;
+  approved?: boolean;
+  refId?: string | null;
+  origin?: 'quote' | 'manual';
+  taxes?: Record<string, unknown> | null;
+  obs?: string | null;
+}
+
+export interface QuoteTotals {
+  subtotal?: number;
+  discount?: number;
+  total?: number;
+}
+
+export interface Quote {
+  id: number;
+  number: string;
+  status: 'draft' | 'sent' | 'partially_approved' | 'approved' | 'rejected' | 'expired';
+  validityAt?: string | null;
+  items: QuoteItem[];
+  totals?: QuoteTotals | null;
+  approvedAt?: string | null;
+  notes?: string | null;
+  serviceOrderId?: number | null;
+  client: Client;
+  vehicle: Vehicle;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AuthResponse {
   token: string;
   tokenType: string;
@@ -80,4 +175,42 @@ export interface CreateClientPayload {
   phone?: string;
   document?: string;
   email?: string;
+}
+
+export interface CreateVehiclePayload {
+  clientId: number;
+  plate: string;
+  brand: string;
+  model: string;
+  year: number;
+  engine?: string;
+}
+
+export interface CreateSupplierPayload {
+  name: string;
+  doc: string;
+  email?: string;
+  phone?: string;
+  address?: Record<string, unknown>;
+}
+
+export interface CreateCheckinPayload {
+  clientId: number;
+  vehicleId: number;
+  serviceOrderId?: number;
+  arrivedAt?: string;
+  checklist?: CheckinChecklistItem[];
+  notes?: string;
+  damages?: CheckinDamage[];
+  photos?: CheckinPhoto[];
+}
+
+export interface CreateQuotePayload {
+  clientId: number;
+  vehicleId: number;
+  validityAt?: string;
+  items: QuoteItem[];
+  totals?: QuoteTotals;
+  notes?: string;
+  number?: string;
 }

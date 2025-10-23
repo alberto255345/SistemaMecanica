@@ -1,6 +1,13 @@
 import axios from 'axios';
 
-import type { AuthResponse, CreateClientPayload } from '../types';
+import type {
+  AuthResponse,
+  CreateCheckinPayload,
+  CreateClientPayload,
+  CreateQuotePayload,
+  CreateSupplierPayload,
+  CreateVehiclePayload
+} from '../types';
 
 const configuredBase = import.meta.env.VITE_API_URL?.trim();
 const baseURL = configuredBase && configuredBase.length > 0 ? configuredBase.replace(/\/$/, '') : '/api';
@@ -27,5 +34,35 @@ export async function login(username: string, password: string) {
 
 export async function createClient(payload: CreateClientPayload) {
   const { data } = await api.post('/workshop/api/clients', payload);
+  return data;
+}
+
+export async function createVehicle(payload: CreateVehiclePayload) {
+  const { data } = await api.post('/workshop/api/vehicles', payload);
+  return data;
+}
+
+export async function createSupplier(payload: CreateSupplierPayload) {
+  const { data } = await api.post('/workshop/api/suppliers', payload);
+  return data;
+}
+
+export async function createCheckin(payload: CreateCheckinPayload) {
+  const { data } = await api.post('/workshop/api/checkins', payload);
+  return data;
+}
+
+export async function createQuote(payload: CreateQuotePayload) {
+  const { data } = await api.post('/workshop/api/quotes', payload);
+  return data;
+}
+
+export async function updateQuoteStatus(id: number, status: string) {
+  const { data } = await api.patch(`/workshop/api/quotes/${id}/status`, { status });
+  return data;
+}
+
+export async function convertQuoteToServiceOrder(id: number, overrides: Record<string, unknown> = {}) {
+  const { data } = await api.post(`/workshop/api/quotes/${id}/convert`, overrides);
   return data;
 }

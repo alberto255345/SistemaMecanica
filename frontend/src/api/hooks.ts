@@ -1,11 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, createClient, login } from './client';
+import {
+  api,
+  convertQuoteToServiceOrder,
+  createCheckin,
+  createClient,
+  createQuote,
+  createSupplier,
+  createVehicle,
+  login,
+  updateQuoteStatus
+} from './client';
 import type {
   AccountReceivable,
   Client,
+  Checkin,
   Product,
+  Quote,
   Reservation,
-  ServiceOrder
+  ServiceOrder,
+  Supplier,
+  Vehicle
 } from '../types';
 
 const latestClients = async (): Promise<Client[]> => {
@@ -15,6 +29,16 @@ const latestClients = async (): Promise<Client[]> => {
 
 const serviceOrders = async (): Promise<ServiceOrder[]> => {
   const { data } = await api.get<ServiceOrder[]>('/workshop/api/service-orders');
+  return data;
+};
+
+const vehicles = async (): Promise<Vehicle[]> => {
+  const { data } = await api.get<Vehicle[]>('/workshop/api/vehicles');
+  return data;
+};
+
+const suppliers = async (): Promise<Supplier[]> => {
+  const { data } = await api.get<Supplier[]>('/workshop/api/suppliers');
   return data;
 };
 
@@ -33,6 +57,16 @@ const receivables = async (): Promise<AccountReceivable[]> => {
   return data;
 };
 
+const checkins = async (): Promise<Checkin[]> => {
+  const { data } = await api.get<Checkin[]>('/workshop/api/checkins');
+  return data;
+};
+
+const quotes = async (): Promise<Quote[]> => {
+  const { data } = await api.get<Quote[]>('/workshop/api/quotes');
+  return data;
+};
+
 export const useLatestClients = (enabled: boolean) =>
   useQuery({
     queryKey: ['clients'],
@@ -44,6 +78,20 @@ export const useServiceOrders = (enabled: boolean) =>
   useQuery({
     queryKey: ['service-orders'],
     queryFn: serviceOrders,
+    enabled
+  });
+
+export const useVehicles = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['vehicles'],
+    queryFn: vehicles,
+    enabled
+  });
+
+export const useSuppliers = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['suppliers'],
+    queryFn: suppliers,
     enabled
   });
 
@@ -68,6 +116,20 @@ export const useReceivables = (enabled: boolean) =>
     enabled
   });
 
+export const useCheckins = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['checkins'],
+    queryFn: checkins,
+    enabled
+  });
+
+export const useQuotes = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['quotes'],
+    queryFn: quotes,
+    enabled
+  });
+
 export const useLogin = () =>
   useMutation({
     mutationKey: ['auth', 'login'],
@@ -83,6 +145,81 @@ export const useCreateClient = () => {
     mutationFn: createClient,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+    }
+  });
+};
+
+export const useCreateVehicle = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['vehicles', 'create'],
+    mutationFn: createVehicle,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+    }
+  });
+};
+
+export const useCreateSupplier = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['suppliers', 'create'],
+    mutationFn: createSupplier,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+    }
+  });
+};
+
+export const useCreateCheckin = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['checkins', 'create'],
+    mutationFn: createCheckin,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['checkins'] });
+    }
+  });
+};
+
+export const useCreateQuote = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['quotes', 'create'],
+    mutationFn: createQuote,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      queryClient.invalidateQueries({ queryKey: ['service-orders'] });
+    }
+  });
+};
+
+export const useQuoteStatusMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['quotes', 'status'],
+    mutationFn: ({ id, status }: { id: number; status: string }) => updateQuoteStatus(id, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+    }
+  });
+};
+
+export const useQuoteConversion = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['quotes', 'convert'],
+    mutationFn: ({ id, overrides }: { id: number; overrides?: Record<string, unknown> }) =>
+      convertQuoteToServiceOrder(id, overrides ?? {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      queryClient.invalidateQueries({ queryKey: ['service-orders'] });
     }
   });
 };

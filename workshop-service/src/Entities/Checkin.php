@@ -36,6 +36,12 @@ class Checkin
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $notes = null;
 
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $damages = null;
+
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $photos = null;
+
     #[ORM\Column(type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
 
@@ -102,6 +108,18 @@ class Checkin
         return $this;
     }
 
+    public function setDamages(?array $damages): self
+    {
+        $this->damages = $damages;
+        return $this;
+    }
+
+    public function setPhotos(?array $photos): self
+    {
+        $this->photos = $photos;
+        return $this;
+    }
+
     public function toArray(): array
     {
         return [
@@ -112,6 +130,8 @@ class Checkin
             'arrivedAt' => $this->arrivedAt->format(DATE_ATOM),
             'checklist' => $this->checklist,
             'notes' => $this->notes,
+            'damages' => $this->damages,
+            'photos' => $this->photos,
             'createdAt' => $this->createdAt->format(DATE_ATOM),
             'updatedAt' => $this->updatedAt->format(DATE_ATOM),
         ];

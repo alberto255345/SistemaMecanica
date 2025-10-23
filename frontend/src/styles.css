@@ -442,6 +442,21 @@ tbody tr:hover {
   border: 1px solid #cbd5f5;
 }
 
+.client-form select {
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.65rem;
+  border: 1px solid #cbd5f5;
+  background: #f8fafc;
+}
+
+.client-form textarea {
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.75rem;
+  border: 1px solid #cbd5f5;
+  background: #f8fafc;
+  resize: vertical;
+}
+
 input:disabled,
 textarea:disabled {
   opacity: 0.6;
@@ -472,6 +487,90 @@ textarea:disabled {
 .error {
   background: #fee2e2;
   color: #b91c1c;
+}
+
+.vehicles-section,
+.suppliers-section,
+.quotes-section,
+.checkin-section {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.quote-items {
+  display: grid;
+  gap: 1rem;
+}
+
+.quote-items header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quote-items header button {
+  background: none;
+  border: 1px solid rgba(30, 64, 175, 0.35);
+  color: #1d4ed8;
+  padding: 0.45rem 1rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+
+.quote-items table select,
+.quote-items table input {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.65rem;
+  border: 1px solid #cbd5f5;
+  background: #f8fafc;
+}
+
+.quote-items table button {
+  background: none;
+  border: none;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.quote-totals {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.quote-totals strong {
+  font-size: 1.1rem;
+}
+
+.quote-actions {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.quote-actions button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgba(30, 64, 175, 0.2);
+  border-radius: 0.65rem;
+  background: none;
+  cursor: pointer;
+}
+
+.quote-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.master-data-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.master-data-grid-two {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }
 .inventory-grid {
   display: grid;

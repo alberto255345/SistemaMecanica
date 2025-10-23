@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  useCreateCheckin,
   useCreateClient,
+  useCreateQuote,
+  useCreateSupplier,
+  useCreateVehicle,
   useLatestClients,
   useLogin,
   useProducts,
+  useQuotes,
   useReceivables,
   useReservations,
-  useServiceOrders
+  useServiceOrders,
+  useSuppliers,
+  useVehicles,
+  useCheckins,
+  useQuoteConversion,
+  useQuoteStatusMutation
 } from './api/hooks';
 import { setAuthToken } from './api/client';
 import { Layout, SectionContainer } from './components/Layout';
@@ -16,6 +26,10 @@ import { OrdersTable } from './components/OrdersTable';
 import { InventoryPanel } from './components/InventoryPanel';
 import { FinanceTable } from './components/FinanceTable';
 import { ClientsSection } from './components/ClientsSection';
+import { VehiclesSection } from './components/VehiclesSection';
+import { SuppliersSection } from './components/SuppliersSection';
+import { CheckinSection } from './components/CheckinSection';
+import { QuotesSection } from './components/QuotesSection';
 
 const TOKEN_STORAGE_KEY = 'sistema-oficina-token';
 const USER_STORAGE_KEY = 'sistema-oficina-user';
@@ -67,6 +81,12 @@ export default function App() {
 
   const loginMutation = useLogin();
   const createClientMutation = useCreateClient();
+  const createVehicleMutation = useCreateVehicle();
+  const createSupplierMutation = useCreateSupplier();
+  const createCheckinMutation = useCreateCheckin();
+  const createQuoteMutation = useCreateQuote();
+  const quoteStatusMutation = useQuoteStatusMutation();
+  const quoteConversionMutation = useQuoteConversion();
 
   const handleLogout = useCallback(
     (message?: string) => {
@@ -78,8 +98,23 @@ export default function App() {
       localStorage.removeItem(USER_STORAGE_KEY);
       loginMutation.reset();
       createClientMutation.reset();
+      createVehicleMutation.reset();
+      createSupplierMutation.reset();
+      createCheckinMutation.reset();
+      createQuoteMutation.reset();
+      quoteStatusMutation.reset();
+      quoteConversionMutation.reset();
     },
-    [createClientMutation, loginMutation]
+    [
+      createCheckinMutation,
+      createClientMutation,
+      createQuoteMutation,
+      createSupplierMutation,
+      createVehicleMutation,
+      loginMutation,
+      quoteConversionMutation,
+      quoteStatusMutation
+    ]
   );
 
   const isAuthenticated = Boolean(token);
@@ -136,39 +171,122 @@ export default function App() {
     status: createClientStatus
   } = createClientMutation;
 
+  const {
+    isSuccess: vehicleSuccess,
+    reset: resetCreateVehicle,
+    status: createVehicleStatus
+  } = createVehicleMutation;
+
+  const {
+    isSuccess: supplierSuccess,
+    reset: resetCreateSupplier,
+    status: createSupplierStatus
+  } = createSupplierMutation;
+
+  const {
+    isSuccess: checkinSuccess,
+    reset: resetCreateCheckin,
+    status: createCheckinStatus
+  } = createCheckinMutation;
+
+  const {
+    isSuccess: quoteSuccess,
+    reset: resetCreateQuote,
+    status: createQuoteStatus
+  } = createQuoteMutation;
+
   useEffect(() => {
     if (!clientSuccess) return undefined;
     const timeout = setTimeout(() => resetCreateClient(), 3000);
     return () => clearTimeout(timeout);
   }, [clientSuccess, resetCreateClient]);
 
-  const { data: clients = [], isLoading: loadingClients, isError: clientsError } = useLatestClients(isAuthenticated);
-  const { data: orders = [], isLoading: loadingOrders, isError: ordersError } = useServiceOrders(isAuthenticated);
-  const { data: products = [], isLoading: loadingProducts, isError: productsError } = useProducts(isAuthenticated);
+  useEffect(() => {
+    if (!vehicleSuccess) return undefined;
+    const timeout = setTimeout(() => resetCreateVehicle(), 3000);
+    return () => clearTimeout(timeout);
+  }, [vehicleSuccess, resetCreateVehicle]);
+
+  useEffect(() => {
+    if (!supplierSuccess) return undefined;
+    const timeout = setTimeout(() => resetCreateSupplier(), 3000);
+    return () => clearTimeout(timeout);
+  }, [supplierSuccess, resetCreateSupplier]);
+
+  useEffect(() => {
+    if (!checkinSuccess) return undefined;
+    const timeout = setTimeout(() => resetCreateCheckin(), 3000);
+    return () => clearTimeout(timeout);
+  }, [checkinSuccess, resetCreateCheckin]);
+
+  useEffect(() => {
+    if (!quoteSuccess) return undefined;
+    const timeout = setTimeout(() => resetCreateQuote(), 3000);
+    return () => clearTimeout(timeout);
+  }, [quoteSuccess, resetCreateQuote]);
+
   const {
-    data: reservations = [],
+    data: clientsData = [],
+    isLoading: loadingClients,
+    isError: clientsError
+  } = useLatestClients(isAuthenticated);
+  const {
+    data: serviceOrdersData = [],
+    isLoading: loadingOrders,
+    isError: ordersError
+  } = useServiceOrders(isAuthenticated);
+  const {
+    data: productsData = [],
+    isLoading: loadingProducts,
+    isError: productsError
+  } = useProducts(isAuthenticated);
+  const {
+    data: reservationsData = [],
     isLoading: loadingReservations,
     isError: reservationsError
   } = useReservations(isAuthenticated);
   const {
-    data: receivables = [],
+    data: receivablesData = [],
     isLoading: loadingReceivables,
     isError: receivablesError
   } = useReceivables(isAuthenticated);
+  const {
+    data: vehiclesData = [],
+    isLoading: loadingVehicles,
+    isError: vehiclesError
+  } = useVehicles(isAuthenticated);
+  const {
+    data: suppliersData = [],
+    isLoading: loadingSuppliers,
+    isError: suppliersError
+  } = useSuppliers(isAuthenticated);
+  const {
+    data: checkinsData = [],
+    isLoading: loadingCheckins,
+    isError: checkinsError
+  } = useCheckins(isAuthenticated);
+  const {
+    data: quotesData = [],
+    isLoading: loadingQuotes,
+    isError: quotesError
+  } = useQuotes(isAuthenticated);
 
   const metrics = useMemo(() => {
-    const openOrders = orders.filter((order) => order.status !== 'done' && order.status !== 'delivered');
-    const openReceivables = receivables.filter((entry) => entry.status === 'open');
+    const openOrders = serviceOrdersData.filter((order) => !['done', 'delivered'].includes(order.status));
+    const openReceivables = receivablesData.filter((entry) => entry.status === 'open');
     const totalReceivables = openReceivables.reduce((acc, entry) => acc + (entry.amount ?? 0), 0);
-    const lowStock = products.filter((item) => item.minStock && item.stock < item.minStock);
+    const lowStock = productsData.filter((item) => item.minStock && item.stock < item.minStock);
 
     return [
       { label: 'Ordens em andamento', value: String(openOrders.length) },
       { label: 'Recebimentos pendentes', value: totalReceivables.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) },
-      { label: 'Clientes cadastrados', value: String(clients.length), hint: 'Últimos 10 exibidos abaixo' },
+      { label: 'Clientes cadastrados', value: String(clientsData.length), hint: 'Últimos registros exibidos abaixo' },
       { label: 'Produtos com baixo estoque', value: String(lowStock.length) }
     ];
-  }, [orders, receivables, products, clients.length]);
+  }, [serviceOrdersData, receivablesData, productsData, clientsData.length]);
+
+  const resolveErrorMessage = (error: unknown, fallback: string) =>
+    error instanceof Error ? error.message : fallback;
 
   const handleNavigate = (anchor: string) => {
     const element = document.getElementById(anchor);
@@ -201,14 +319,113 @@ export default function App() {
         <MetricsGrid items={metrics} />
       </SectionContainer>
 
-      <SectionContainer id="orders" title="Ordens de Serviço">
-        <OrdersTable data={orders} isLoading={loadingOrders && isAuthenticated} isError={ordersError} />
+      <SectionContainer id="master-data" title="Cadastros">
+        <div className="master-data-grid">
+          <div className="master-data-grid-two">
+            <ClientsSection
+              clients={clientsData}
+              isLoading={loadingClients && isAuthenticated}
+              isError={clientsError}
+              onCreateClient={(payload) => createClientMutation.mutate(payload)}
+              createStatus={{
+                isLoading: createClientStatus === 'pending',
+            successMessage: createClientStatus === 'success' ? 'Cliente cadastrado com sucesso!' : undefined,
+            errorMessage:
+              createClientStatus === 'error'
+                ? resolveErrorMessage(createClientMutation.error, 'Não foi possível cadastrar o cliente.')
+                : undefined
+          }}
+        />
+
+        <VehiclesSection
+          clients={clientsData}
+          vehicles={vehiclesData}
+          isLoading={loadingVehicles && isAuthenticated}
+          isError={vehiclesError}
+          onCreateVehicle={(payload) => createVehicleMutation.mutate(payload)}
+          createStatus={{
+            isLoading: createVehicleStatus === 'pending',
+            successMessage: createVehicleStatus === 'success' ? 'Veículo cadastrado com sucesso!' : undefined,
+            errorMessage:
+              createVehicleStatus === 'error'
+                ? resolveErrorMessage(createVehicleMutation.error, 'Não foi possível cadastrar o veículo.')
+                : undefined
+          }}
+        />
+      </div>
+
+      <SuppliersSection
+        suppliers={suppliersData}
+        isLoading={loadingSuppliers && isAuthenticated}
+        isError={suppliersError}
+        onCreateSupplier={(payload) => createSupplierMutation.mutate(payload)}
+        createStatus={{
+          isLoading: createSupplierStatus === 'pending',
+          successMessage: createSupplierStatus === 'success' ? 'Fornecedor cadastrado com sucesso!' : undefined,
+          errorMessage:
+            createSupplierStatus === 'error'
+              ? resolveErrorMessage(createSupplierMutation.error, 'Não foi possível cadastrar o fornecedor.')
+              : undefined
+        }}
+      />
+    </div>
+  </SectionContainer>
+
+  <SectionContainer id="checkin" title="Recepção & Check-in">
+    <CheckinSection
+      clients={clientsData}
+      vehicles={vehiclesData}
+      serviceOrders={serviceOrdersData}
+      checkins={checkinsData}
+      isLoading={loadingCheckins && isAuthenticated}
+      isError={checkinsError}
+      onCreateCheckin={(payload) => createCheckinMutation.mutate(payload)}
+      createStatus={{
+        isLoading: createCheckinStatus === 'pending',
+        successMessage: createCheckinStatus === 'success' ? 'Check-in registrado com sucesso!' : undefined,
+        errorMessage:
+          createCheckinStatus === 'error'
+            ? resolveErrorMessage(createCheckinMutation.error, 'Não foi possível registrar o check-in.')
+            : undefined
+      }}
+    />
+  </SectionContainer>
+
+  <SectionContainer id="quotes" title="Comercial / Orçamentos">
+    <QuotesSection
+      clients={clientsData}
+      vehicles={vehiclesData}
+      quotes={quotesData}
+      isLoading={loadingQuotes && isAuthenticated}
+      isError={quotesError}
+      onCreateQuote={(payload) => createQuoteMutation.mutate(payload)}
+      createStatus={{
+        isLoading: createQuoteStatus === 'pending',
+        successMessage: createQuoteStatus === 'success' ? 'Orçamento criado com sucesso!' : undefined,
+        errorMessage:
+          createQuoteStatus === 'error'
+            ? resolveErrorMessage(createQuoteMutation.error, 'Não foi possível criar o orçamento.')
+            : undefined
+      }}
+          onUpdateStatus={(id, status) => quoteStatusMutation.mutate({ id, status })}
+          statusMutation={{ isLoading: quoteStatusMutation.status === 'pending' }}
+          onConvert={(id) => quoteConversionMutation.mutate({ id })}
+          convertMutation={{ isLoading: quoteConversionMutation.status === 'pending' }}
+        />
       </SectionContainer>
 
-      <SectionContainer id="inventory" title="Estoque e Reservas">
+      <SectionContainer id="orders" title="Operações / Ordens de Serviço">
+        <OrdersTable
+          data={serviceOrdersData}
+          isLoading={loadingOrders && isAuthenticated}
+          isError={ordersError}
+        />
+      </SectionContainer>
+
+      <SectionContainer id="inventory" title="Estoque & Reservas">
         <InventoryPanel
-          products={products}
-          reservations={reservations}
+          products={productsData}
+          reservations={reservationsData}
           isLoadingProducts={loadingProducts && isAuthenticated}
           isLoadingReservations={loadingReservations && isAuthenticated}
           isErrorProducts={productsError}
@@ -218,23 +435,9 @@ export default function App() {
 
       <SectionContainer id="finance" title="Financeiro — Contas a Receber">
         <FinanceTable
-          data={receivables}
+          data={receivablesData}
           isLoading={loadingReceivables && isAuthenticated}
           isError={receivablesError}
-        />
-      </SectionContainer>
-
-      <SectionContainer id="clients" title="Clientes">
-        <ClientsSection
-          clients={clients}
-          isLoading={loadingClients && isAuthenticated}
-          isError={clientsError}
-          onCreateClient={(payload) => createClientMutation.mutate(payload)}
-          createStatus={{
-            isLoading: createClientStatus === 'pending',
-            successMessage: createClientStatus === 'success' ? 'Cliente cadastrado com sucesso!' : undefined,
-            errorMessage: createClientStatus === 'error' ? 'Não foi possível cadastrar o cliente.' : undefined
-          }}
         />
       </SectionContainer>
     </Layout>

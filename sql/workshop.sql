@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS service_orders (
   openedAt DATETIME NOT NULL,
   closedAt DATETIME NULL,
   items JSON NULL,
+  totals JSON NULL,
+  billing JSON NULL,
+  attachments JSON NULL,
   total DECIMAL(12,2) NOT NULL DEFAULT 0,
   notes TEXT NULL,
   createdAt DATETIME NOT NULL,
@@ -46,9 +49,41 @@ CREATE TABLE IF NOT EXISTS checkins (
   arrivedAt DATETIME NOT NULL,
   checklist JSON NULL,
   notes TEXT NULL,
+  damages JSON NULL,
+  photos JSON NULL,
   createdAt DATETIME NOT NULL,
   updatedAt DATETIME NOT NULL,
   CONSTRAINT FK_checkin_client FOREIGN KEY (client_id) REFERENCES clients(id),
   CONSTRAINT FK_checkin_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
   CONSTRAINT FK_checkin_order FOREIGN KEY (service_order_id) REFERENCES service_orders(id)
+);
+
+CREATE TABLE IF NOT EXISTS suppliers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(160) NOT NULL,
+  doc VARCHAR(30) NOT NULL UNIQUE,
+  email VARCHAR(120),
+  phone VARCHAR(30),
+  address JSON NULL,
+  createdAt DATETIME NOT NULL,
+  updatedAt DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS quotes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  number VARCHAR(40) NOT NULL UNIQUE,
+  client_id INT NOT NULL,
+  vehicle_id INT NOT NULL,
+  status VARCHAR(40) NOT NULL,
+  validityAt DATETIME NULL,
+  items JSON NOT NULL,
+  totals JSON NULL,
+  approvedAt DATETIME NULL,
+  notes TEXT NULL,
+  service_order_id INT NULL,
+  createdAt DATETIME NOT NULL,
+  updatedAt DATETIME NOT NULL,
+  CONSTRAINT FK_quote_client FOREIGN KEY (client_id) REFERENCES clients(id),
+  CONSTRAINT FK_quote_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
+  CONSTRAINT FK_quote_order FOREIGN KEY (service_order_id) REFERENCES service_orders(id)
 );

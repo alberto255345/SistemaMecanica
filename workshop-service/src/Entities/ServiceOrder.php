@@ -44,6 +44,15 @@ class ServiceOrder
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $notes = null;
 
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $totals = null;
+
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $billing = null;
+
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $attachments = null;
+
     #[ORM\Column(type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
 
@@ -173,6 +182,39 @@ class ServiceOrder
         return $this;
     }
 
+    public function getTotals(): ?array
+    {
+        return $this->totals;
+    }
+
+    public function setTotals(?array $totals): self
+    {
+        $this->totals = $totals;
+        return $this;
+    }
+
+    public function getBilling(): ?array
+    {
+        return $this->billing;
+    }
+
+    public function setBilling(?array $billing): self
+    {
+        $this->billing = $billing;
+        return $this;
+    }
+
+    public function getAttachments(): ?array
+    {
+        return $this->attachments;
+    }
+
+    public function setAttachments(?array $attachments): self
+    {
+        $this->attachments = $attachments;
+        return $this;
+    }
+
     public function toArray(): array
     {
         return [
@@ -186,6 +228,9 @@ class ServiceOrder
             'items' => $this->items,
             'total' => (float)$this->total,
             'notes' => $this->notes,
+            'totals' => $this->totals,
+            'billing' => $this->billing,
+            'attachments' => $this->attachments,
             'createdAt' => $this->createdAt->format(DATE_ATOM),
             'updatedAt' => $this->updatedAt->format(DATE_ATOM),
         ];
